@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Łazienka – porównanie kabin</title>
+<style>
+:root{
+  --c-bg:var(--background,#f6f4f0);--c-fg:var(--foreground,#1d1c1a);--c-muted:var(--muted-foreground,#6b665f);
+  --c-card:var(--card,#ffffff);--c-border:var(--border,#e3ded6);--c-pri:var(--primary,#1f6f6b);--c-pri-fg:var(--primary-foreground,#fff);
+  --c-good:var(--success,#2e7d32);--c-warn:var(--warning,#b26a00);--c-bad:var(--destructive,#c62828);
+  --c-wall:#8d8780;--c-floor:#efe9df;--c-shower:rgba(90,170,200,.22);--c-glass:#2b7fa3;--c-door:#d9822b;--c-furn:#d8cbb6;
+  --r:var(--radius,10px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-floor:#3a3631;--c-wall:#6f6a63;--c-furn:#6a5f50;--c-shower:rgba(90,170,200,.25);--c-glass:#6cc3e6}}
+:root[data-theme="dark"]{--c-floor:#3a3631;--c-wall:#6f6a63;--c-furn:#6a5f50;--c-shower:rgba(90,170,200,.25);--c-glass:#6cc3e6}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--c-bg);font-family:var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif);color:var(--c-fg);font-size:14px;line-height:1.4}
+.wrap{max-width:1100px;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--c-border);background:var(--c-card);color:var(--c-fg);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.chip b{font-weight:600}
+.chip small{color:var(--c-muted);margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--c-pri);color:var(--c-pri-fg);border-color:var(--c-pri)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.view{position:relative;height:460px;border-radius:var(--r);overflow:hidden;border:1px solid var(--c-border);background:#dcd8d2}
+.view canvas{display:block;width:100%;height:100%;touch-action:none}
+.cams{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.cams button{border:0;border-radius:6px;padding:5px 9px;font:inherit;font-size:12px;background:rgba(20,20,20,.62);color:#fff;cursor:pointer}
+.cams button:hover{background:rgba(20,20,20,.8)}
+.hint{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:5px}
+.title3d{position:absolute;left:8px;bottom:8px;color:#fff;background:rgba(0,0,0,.5);padding:5px 9px;border-radius:6px;font-size:12px;max-width:70%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:640px){.row{grid-template-columns:1fr}.view{height:360px}}
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r);padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--c-muted);font-weight:600}
+.ctl{display:grid;grid-template-columns:118px 1fr;gap:8px 10px;align-items:center;font-size:13px}
+.ctl select,.ctl input[type=range]{width:100%;font:inherit;font-size:13px}
+.ctl select{padding:4px 6px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-bg);color:var(--c-fg)}
+.ctl label.inl{display:flex;gap:6px;align-items:center}
+.metrics{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px}
+.metrics .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--c-good)}.warn{color:var(--c-warn)}.bad{color:var(--c-bad)}
+.note{font-size:12px;color:var(--c-muted);margin-top:8px}
+.plan svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--c-border);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--c-muted);font-weight:600;font-size:11.5px}
+tbody tr{cursor:pointer}
+tbody tr.sel{background:color-mix(in srgb,var(--c-pri) 14%,transparent)}
+.tablewrap{overflow-x:auto}
+ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
+.lbl{font-size:5.4px;fill:var(--c-fg);font-family:inherit}
+.lbl.m{fill:var(--c-muted)}
+.dim{stroke:var(--c-fg);stroke-width:.5;fill:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chips" id="chips"></div>
+
+  <div class="view" id="view">
+    <div class="cams">
+      <button data-cam="iso">3D</button>
+      <button data-cam="door">Od drzwi</button>
+      <button data-cam="vanity">Od umywalki</button>
+      <button data-cam="wc">Na WC</button>
+      <button data-cam="top">Z góry</button>
+    </div>
+    <div class="title3d" id="title3d"></div>
+    <div class="hint">przeciągnij = obrót · kółko = zoom · PPM = przesuń</div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h3>Ustawienia</h3>
+      <div class="ctl">
+        <span>Brodzik</span>
+        <select id="tray"><option value="model">wg modelu</option><option value="5">niski 5 cm (slim)</option><option value="15">wysoki 15 cm</option></select>
+        <span>Drzwi kabiny</span>
+        <label class="inl"><input type="checkbox" id="open"> pokaż otwarte</label>
+        <span id="hingeL">Zawias drzwi</span>
+        <select id="hinge"><option value="okno">od strony okna</option><option value="wc">od strony WC</option></select>
+        <span>Oś WC</span>
+        <div><label class="inl"><input type="checkbox" id="wcAuto" checked> automatycznie (środek miejsca)</label>
+          <input type="range" id="wcAxis" min="30" max="55" step="1" value="36"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
+        <span>Kolor szafek</span>
+        <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir">kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
+        <span>Postać 180 cm</span>
+        <label class="inl"><input type="checkbox" id="person"> pokaż w kabinie</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Wybrany wariant</h3>
+      <div class="metrics" id="metrics"></div>
+      <div class="note" id="vnote"></div>
+    </div>
+  </div>
+
+  <div class="card plan" style="margin-top:12px">
+    <h3>Rzut z góry (cm)</h3>
+    <div id="plan"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Porównanie wariantów</h3>
+    <div class="tablewrap"><table id="cmp"></table></div>
+    <div class="note">„WC kolana” to odległość od osi WC do kabiny na wysokości kolan (ok. 50 cm od zabudowy), „WC barki” to ta sama odległość przy zabudowie. Od 40 cm jest wygodnie, poniżej 35 cm ciasno. Kliknij wiersz, żeby wybrać wariant.</div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Założenia (do sprawdzenia na miejscu)</h3>
+    <ul class="ass">
+      <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Skyprim jest na podłodze i ścianach do 120 cm, wyżej Silver Peak biały.</li>
+      <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
+      <li>Okno ma otwór 94 × 120 cm, parapet na 110 cm, szpaletę ok. 35 cm. Stoi przy lewym narożniku, nad szafką 40.</li>
+      <li>Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
+      <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm, nad nią szafka do sufitu. Miska WC wystaje 53 cm.</li>
+      <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
+      <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const W=222,H=162,CEIL=240,PX=4;
+const VAN={x1:46.5,y0:61,y1:162};
+const fmt=n=>n==null?'—':n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+
+const VARIANTS=[
+ {id:'rio-polo',short:'Rio półokrągła',name:'Mexen Rio półokrągła 90 + Flat półokrągły slim',shape:'quad',glassH:190,trayH:5,door:'slide',entry:52,entryTxt:'52 cm',price:679.99+364.49,
+  note:'Kabina 679,99 zł i brodzik 364,49 zł (−10% do 15.12). Drzwi przesuwne, szkło 6 mm, 190 cm, czarny syfon w komplecie.'},
+ {id:'exos-polo',short:'Exo-S Duo półokr.',name:'Mexen Exo-S Duo półokrągła 90 + Flat półokrągły slim',shape:'quad',glassH:200,trayH:5,door:'slide',entry:50,entryTxt:'ok. 50 cm',price:899.99+364.49,
+  note:'Wyższa (200 cm), bardziej „premium” profile. Kształt taki sam jak Rio półokrągła.'},
+ {id:'rio-kw',short:'Rio kwadratowa',name:'Mexen Rio kwadratowa 90 + Flat 90×90 slim',shape:'square',glassH:190,trayH:5,door:'slide',entry:37,entryTxt:'narożne, ok. 2×37 cm',price:659.99+377.99,
+  note:'Najprostsza i najtańsza z Mexena. Kosztem miejsca przy kolanach na WC.'},
+ {id:'exo-r',short:'Exo-R pięciokątna',name:'Mexen Exo-R pięciokątna 90 + Flat pięciokątny slim',shape:'penta',glassH:200,trayH:5,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:879.99+395.99,
+  note:'Drzwi uchylne na zewnątrz. Skośny front daje najwięcej miejsca przed WC.'},
+ {id:'durasan',short:'Durasan Lena/Stella',name:'Durasan Lena (Castorama) / Stella Black (Leroy) – z brodzikiem',shape:'penta',glassH:195,trayH:15,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:798,
+  note:'Castorama 798 zł, Leroy 1099 zł, brodzik w zestawie. Brodzik wysoki (15 cm), drzwi uchylne na zewnątrz, syfon raczej nie czarny.'},
+ {id:'rea',short:'Rea 80×100 (stary plan)',name:'Rea Rapid Fold 80 + ścianka 100 (poprzedni plan)',shape:'rect',glassH:195,trayH:5,door:'fold',entry:65,entryTxt:'ok. 65 cm',price:null,
+  note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
+];
+
+const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false};
+const CABC={dab:0xc9a67c,kaszmir:0xcbbfae,bialy:0xf1f0ec,grafit:0x4a4846};
+const cur=()=>VARIANTS.find(v=>v.id===state.v);
+const trayH=v=>state.tray==='model'?v.trayH:+state.tray;
+
+/* ---------- geometria kabin (rzut, cm; y=0 ściana z drzwiami, y=162 ściana z oknem) ---------- */
+function geom(v,hinge){
+  const g={fp:[],panels:[],entry:null,leaf:null};
+  const S=90;
+  if(v.shape==='quad'){
+    const R=55,c=[W-(S-R),H-(S-R)],N=24,P=a=>[c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)];
+    g.fp.push([W,H],[W-S,H]);
+    for(let i=0;i<=N;i++)g.fp.push(P(Math.PI+i/N*Math.PI/2));
+    g.fp.push([W,H-S]);
+    const half=Math.asin(v.entry/(2*R)),mid=Math.PI*1.25;
+    g.panels.push({a:[W-S,H],b:[W-S,H-(S-R)],k:'fixed'});
+    for(let i=0;i<N;i++){const a0=Math.PI+i/N*Math.PI/2,a1=Math.PI+(i+1)/N*Math.PI/2;
+      g.panels.push({a:P(a0),b:P(a1),k:Math.abs((a0+a1)/2-mid)<half?'door':'fixed'});}
+    g.panels.push({a:[W-(S-R),H-S],b:[W,H-S],k:'fixed'});
+    g.entry={a:P(mid-half),b:P(mid+half),n:[Math.cos(mid),Math.sin(mid)]};
+  } else if(v.shape==='square'){
+    const e=v.entry;
+    g.fp=[[W,H],[W-S,H],[W-S,H-S],[W,H-S]];
+    g.panels=[{a:[W,H-S],b:[W-S+e,H-S],k:'fixed'},{a:[W-S+e,H-S],b:[W-S,H-S],k:'door'},
+              {a:[W-S,H-S],b:[W-S,H-S+e],k:'door'},{a:[W-S,H-S+e],b:[W-S,H],k:'fixed'}];
+    g.entry={a:[W-S+e,H-S],b:[W-S,H-S+e],n:[-Math.SQRT1_2,-Math.SQRT1_2]};
+  } else if(v.shape==='penta'){
+    const a=30,P1=[W-S,H-a],P2=[W-a,H-S],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),dw=v.doorW,t0=(L-dw)/2;
+    const lerp=t=>[P1[0]+(P2[0]-P1[0])*t/L,P1[1]+(P2[1]-P1[1])*t/L];
+    const Q0=lerp(t0),Q1=lerp(t0+dw);
+    g.fp=[[W,H],[W-S,H],P1,P2,[W,H-S]];
+    g.panels=[{a:[W-S,H],b:P1,k:'fixed'},{a:P1,b:Q0,k:'fixed'},{a:Q0,b:Q1,k:'door'},{a:Q1,b:P2,k:'fixed'},{a:P2,b:[W,H-S],k:'fixed'}];
+    const n=[-Math.SQRT1_2,-Math.SQRT1_2];
+    const hp=hinge==='okno'?Q0:Q1,fe=hinge==='okno'?Q1:Q0;
+    g.entry={a:Q0,b:Q1,n};
+    g.leaf={hinge:hp,free:fe,n,r:dw};
+  } else {
+    const A=100,B=80;
+    g.fp=[[W,H],[W-A,H],[W-A,H-B],[W,H-B]];
+    g.panels=[{a:[W,H-B],b:[W-A,H-B],k:'fixed'},{a:[W-A,H-B],b:[W-A,H],k:'door'}];
+    g.entry={a:[W-A,H-B],b:[W-A,H-B+v.entry],n:[-1,0]};
+    g.leaf={hinge:[W-A,H],free:[W-A,H-B],n:[-1,0],r:40,fold:true};
+  }
+  return g;
+}
+
+/* ---------- narzędzia geometryczne ---------- */
+function vHits(fp,x){const r=[];for(let i=0;i<fp.length;i++){const[x1,y1]=fp[i],[x2,y2]=fp[(i+1)%fp.length];
+  if((x1<=x&&x2>x)||(x2<=x&&x1>x))r.push(y1+(x-x1)*(y2-y1)/(x2-x1));}return r;}
+function hHits(fp,y){const r=[];for(let i=0;i<fp.length;i++){const[x1,y1]=fp[i],[x2,y2]=fp[(i+1)%fp.length];
+  if((y1<=y&&y2>y)||(y2<=y&&y1>y))r.push(x1+(y-y1)*(x2-x1)/(y2-y1));}return r;}
+const shY=(fp,x)=>{const h=vHits(fp,x);return h.length?Math.min(...h):H;};
+const shX=(fp,y)=>{const h=hHits(fp,y);return h.length?Math.min(...h):W;};
+function inPoly(fp,x,y){let c=false;for(let i=0,j=fp.length-1;i<fp.length;j=i++){const[xi,yi]=fp[i],[xj,yj]=fp[j];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
+const autoAxis=g=>Math.max(30,Math.min(50,Math.round(Math.min(shY(g.fp,205),shY(g.fp,215))/2)));
+function obstacle(x,y,axis,g,skipShower){
+  if(x<0||x>W||y<0||y>H)return 'ściana';
+  if(x<VAN.x1&&y>VAN.y0)return 'szafka';
+  if(x>202&&Math.abs(y-axis)<30)return 'zabudowa WC';
+  if(x>149&&Math.abs(y-axis)<18)return 'WC';
+  if(x>100&&x<150&&y<8)return 'drabinka';
+  if(!skipShower&&inPoly(g.fp,x,y))return 'kabina';
+  return null;
+}
+function metrics(v,g,axis){
+  const m={};
+  let pass=999,passY=null;
+  for(let y=VAN.y0;y<=H-0.5;y+=0.5){const x=shX(g.fp,y);if(x<W&&x-VAN.x1<pass){pass=x-VAN.x1;passY=y;}}
+  m.pass=pass;m.passY=passY;
+  const mid=[(g.entry.a[0]+g.entry.b[0])/2,(g.entry.a[1]+g.entry.b[1])/2];
+  let d=0;for(;d<300;d+=1){const x=mid[0]+g.entry.n[0]*(d+1),y=mid[1]+g.entry.n[1]*(d+1);if(obstacle(x,y,axis,g,true))break;}
+  m.front=d;m.frontA=mid;m.frontB=[mid[0]+g.entry.n[0]*d,mid[1]+g.entry.n[1]*d];
+  m.shoulder=shY(g.fp,195)-axis;m.knee=shY(g.fp,152)-axis;m.wallSide=axis;
+  m.entryW=Math.hypot(g.entry.a[0]-g.entry.b[0],g.entry.a[1]-g.entry.b[1]);
+  let free=0;for(let x=1;x<W;x+=2)for(let y=1;y<H;y+=2)if(!obstacle(x,y,axis,g,false))free+=4;
+  m.free=free/10000;
+  m.hits=[];
+  if(g.leaf&&!g.leaf.fold){const{hinge:h,free:f,n,r}=g.leaf;const a0=Math.atan2(f[1]-h[1],f[0]-h[0]),a1=Math.atan2(n[1],n[0]);
+    let da=a1-a0;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+    for(let s=0;s<=1;s+=.05)for(let t=4;t<=r;t+=2){const a=a0+da*s,x=h[0]+Math.cos(a)*t,y=h[1]+Math.sin(a)*t;
+      const o=obstacle(x,y,axis,g,true);if(o&&!m.hits.includes(o))m.hits.push(o);}}
+  const th=trayH(v);m.top=th+v.glassH;
+  return m;
+}
+const cls=(d,good,warn)=>d>=good?'ok':d>=warn?'warn':'bad';
+
+/* ---------- UI ---------- */
+const chips=document.getElementById('chips');
+VARIANTS.forEach(v=>{const b=document.createElement('button');b.className='chip';b.dataset.id=v.id;
+  b.innerHTML='<b>'+v.short+'</b><small>'+(v.price?Math.round(v.price)+' zł':'—')+'</small>';
+  b.onclick=()=>{state.v=v.id;update();};chips.appendChild(b);});
+const $=id=>document.getElementById(id);
+$('tray').onchange=e=>{state.tray=e.target.value;update();};
+$('open').onchange=e=>{state.open=e.target.checked;update();};
+$('hinge').onchange=e=>{state.hinge=e.target.value;update();};
+$('wcAuto').onchange=e=>{state.wcAuto=e.target.checked;update();};
+$('wcAxis').oninput=e=>{state.wcAxis=+e.target.value;state.wcAuto=false;$('wcAuto').checked=false;update();};
+$('cab').onchange=e=>{state.cab=e.target.value;update();};
+$('person').onchange=e=>{state.person=e.target.checked;update();};
+
+function update(){
+  const v=cur(),g=geom(v,state.hinge);
+  const axis=state.wcAuto?autoAxis(g):state.wcAxis;
+  if(state.wcAuto){$('wcAxis').value=axis;}
+  $('wcAxisTxt').textContent='oś '+axis+' cm od ściany z drzwiami';
+  const m=metrics(v,g,axis);
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===v.id));
+  $('hinge').disabled=v.door!=='hinge';$('hingeL').style.opacity=v.door==='hinge'?1:.45;
+  $('title3d').textContent=v.name;
+  const th=trayH(v);
+  const doorTxt={slide:'przesuwne',hinge:'uchylne (na zewnątrz)',fold:'składane'}[v.door];
+  $('metrics').innerHTML=[
+    ['Cena zestawu',fmt(v.price),''],
+    ['Brodzik / próg',th+' cm',th>8?'warn':'ok'],
+    ['Drzwi',doorTxt,''],
+    ['Wejście',v.entryTxt,''],
+    ['Wysokość z brodzikiem',m.top+' cm (do sufitu '+(CEIL-m.top)+')',''],
+    ['Przejście szafka ↔ kabina',Math.round(m.pass)+' cm',cls(m.pass,80,70)],
+    ['Miejsce przed wejściem',m.front+' cm',cls(m.front,90,70)],
+    ['WC: oś ↔ kabina (barki)',Math.round(m.shoulder)+' cm',cls(m.shoulder,40,35)],
+    ['WC: oś ↔ kabina (kolana)',Math.round(m.knee)+' cm',cls(m.knee,40,35)],
+    ['WC: oś ↔ ściana z drzwiami',axis+' cm',cls(axis,40,35)],
+    ['Wolna podłoga',m.free.toFixed(2).replace('.',',')+' m²','']
+  ].map(([k,val,c])=>'<span>'+k+'</span><span class="v '+c+'">'+val+'</span>').join('')
+   +(m.hits.length?'<span class="bad">Skrzydło drzwi zahacza o</span><span class="v bad">'+m.hits.join(', ')+'</span>':'');
+  $('vnote').textContent=v.note;
+  drawPlan(v,g,axis,m);
+  drawTable(axis);
+  build3D(v,g,axis);
+}
+
+/* ---------- rzut SVG ---------- */
+function drawPlan(v,g,axis,m){
+  const sy=y=>H-y, P=p=>p[0].toFixed(1)+','+sy(p[1]).toFixed(1);
+  let s='<svg viewBox="-30 -46 282 242" xmlns="http://www.w3.org/2000/svg">';
+  s+='<rect x="-12" y="-12" width="246" height="186" fill="var(--c-wall)"/>';
+  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="var(--c-floor)"/>';
+  for(let x=60;x<W;x+=60)s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+H+'" stroke="var(--c-border)" stroke-width=".4"/>';
+  for(let y=60;y<H;y+=60)s+='<line x1="0" y1="'+sy(y)+'" x2="'+W+'" y2="'+sy(y)+'" stroke="var(--c-border)" stroke-width=".4"/>';
+  // drzwi
+  s+='<rect x="0" y="'+H+'" width="88" height="12" fill="var(--c-floor)"/><text class="lbl m" x="44" y="'+(H+20)+'" text-anchor="middle">drzwi 80</text>';
+  // okno + szpaleta
+  s+='<rect x="4" y="-36" width="94" height="36" fill="var(--c-floor)" opacity=".7"/><line x1="4" y1="-30" x2="98" y2="-30" stroke="var(--c-glass)" stroke-width="1.6"/>';
+  s+='<text class="lbl m" x="51" y="-38.5" text-anchor="middle">okno 94, parapet 110, szpaleta ~35</text>';
+  // szafki
+  s+='<rect x="0" y="'+sy(162)+'" width="44" height="100" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
+  s+='<line x1="0" y1="'+sy(122)+'" x2="44" y2="'+sy(122)+'" stroke="var(--c-fg)" stroke-width=".4"/>';
+  s+='<rect x="0" y="'+sy(162)+'" width="46.5" height="101" fill="none" stroke="var(--c-fg)" stroke-width=".6"/>';
+  s+='<rect x="6" y="'+sy(115.5)+'" width="34" height="48" rx="10" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".4"/><circle cx="23" cy="'+sy(91.5)+'" r="2.2" fill="#222"/>';
+  s+='<text class="lbl" x="23" y="'+sy(142)+'" text-anchor="middle">Bonica 40</text><text class="lbl" x="23" y="'+sy(63.6)+'" text-anchor="middle" style="font-size:3.6px">Bonica 60 + Otis</text>';
+  // drabinka
+  s+='<rect x="100" y="'+sy(8)+'" width="50" height="8" fill="#222"/><text class="lbl m" x="125" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
+  // WC
+  s+='<rect x="202" y="'+sy(axis+30)+'" width="20" height="60" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
+  s+='<rect x="149" y="'+sy(axis+18)+'" width="55" height="36" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
+  s+='<line x1="140" y1="'+sy(axis)+'" x2="222" y2="'+sy(axis)+'" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="3 2"/>';
+  s+='<text class="lbl" x="176" y="'+(sy(axis)+2)+'" text-anchor="middle">WC</text>';
+  // wnęka
+  s+='<rect x="222" y="'+sy(155)+'" width="8" height="60" fill="var(--c-floor)" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="2 1.5"/>';
+  s+='<text class="lbl m" x="236" y="'+sy(125)+'" transform="rotate(90 236 '+sy(125)+')" text-anchor="middle">wnęka</text>';
+  // kabina
+  s+='<polygon points="'+g.fp.map(P).join(' ')+'" fill="var(--c-shower)"/>';
+  g.panels.forEach(p=>{const isDoor=p.k==='door';if(state.open&&isDoor)return;
+    s+='<line x1="'+p.a[0].toFixed(1)+'" y1="'+sy(p.a[1]).toFixed(1)+'" x2="'+p.b[0].toFixed(1)+'" y2="'+sy(p.b[1]).toFixed(1)+'" stroke="'+(isDoor?'var(--c-door)':'var(--c-glass)')+'" stroke-width="'+(isDoor?1.8:1.3)+'"/>';});
+  if(g.leaf){const{hinge:h,free:f,n,r,fold}=g.leaf;
+    if(fold){s+='<path d="M'+(h[0]-r)+','+sy(h[1])+' A'+r+','+r+' 0 0 0 '+h[0]+','+sy(h[1]-r)+'" fill="none" stroke="var(--c-door)" stroke-width=".6" stroke-dasharray="2 1.5"/>';
+      if(state.open)s+='<line x1="'+h[0]+'" y1="'+sy(h[1]-1)+'" x2="'+(h[0]-r)+'" y2="'+sy(h[1]-1)+'" stroke="var(--c-door)" stroke-width="2.2"/>';}
+    else{const o=[h[0]+n[0]*r,h[1]+n[1]*r];
+      const cross=(f[0]-h[0])*(o[1]-h[1])-(f[1]-h[1])*(o[0]-h[0]);
+      s+='<path d="M'+P(f)+' A'+r+','+r+' 0 0 '+(cross>0?0:1)+' '+P(o)+'" fill="none" stroke="var(--c-door)" stroke-width=".6" stroke-dasharray="2 1.5"/>';
+      if(state.open)s+='<line x1="'+h[0].toFixed(1)+'" y1="'+sy(h[1]).toFixed(1)+'" x2="'+o[0].toFixed(1)+'" y2="'+sy(o[1]).toFixed(1)+'" stroke="var(--c-door)" stroke-width="1.8"/>';}}
+  // osoba
+  if(state.person){const c=centroid(g.fp);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+sy(c[1]).toFixed(1)+'" rx="23" ry="13" transform="rotate('+(-Math.atan2(g.entry.n[1],g.entry.n[0])*180/Math.PI+90)+' '+c[0].toFixed(1)+' '+sy(c[1]).toFixed(1)+')" fill="none" stroke="var(--c-fg)" stroke-width=".6"/>';}
+  // wymiary
+  const arrow=(a,b,txt,dx,dy,cl)=>'<line x1="'+a[0].toFixed(1)+'" y1="'+sy(a[1]).toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+sy(b[1]).toFixed(1)+'" class="dim" stroke-dasharray="'+(cl||'none')+'"/>'
+    +'<circle cx="'+a[0].toFixed(1)+'" cy="'+sy(a[1]).toFixed(1)+'" r=".9" fill="var(--c-fg)"/><circle cx="'+b[0].toFixed(1)+'" cy="'+sy(b[1]).toFixed(1)+'" r=".9" fill="var(--c-fg)"/>'
+    +'<text class="lbl" x="'+((a[0]+b[0])/2+dx).toFixed(1)+'" y="'+(sy((a[1]+b[1])/2)+dy).toFixed(1)+'" text-anchor="middle" font-weight="600">'+txt+'</text>';
+  if(m.passY!=null){const yy=Math.min(m.passY,150);s+=arrow([VAN.x1,yy],[shX(g.fp,yy),yy],Math.round(m.pass)+' cm',0,-2);}
+  s+=arrow(m.frontA,m.frontB,'przed wejściem '+m.front,0,-2,'2 1.5');
+  s+=arrow([152,axis],[152,shY(g.fp,152)],Math.round(m.knee),-6,1.5);
+  s+=arrow([196,axis],[196,shY(g.fp,195)],Math.round(m.shoulder),-6,1.5);
+  s+=arrow([196,0],[196,axis],axis,-5,1.5);
+  s+='<text class="lbl m" x="111" y="'+(H+29)+'" text-anchor="middle">222</text><text class="lbl m" x="'+(W+17)+'" y="'+sy(40)+'" text-anchor="middle">162</text>';
+  s+='</svg>';
+  $('plan').innerHTML=s;
+}
+function centroid(fp){let sx=0,sy=0,n=0;for(let x=W-100;x<W;x+=3)for(let y=H-100;y<H;y+=3)if(inPoly(fp,x,y)){sx+=x;sy+=y;n++;}return[sx/n,sy/n];}
+
+function drawTable(){
+  let s='<thead><tr><th>Wariant</th><th>Cena</th><th>Brodzik</th><th>Wejście</th><th>Przejście</th><th>Przed wejściem</th><th>WC barki</th><th>WC kolana</th><th>Podłoga</th></tr></thead><tbody>';
+  VARIANTS.forEach(v=>{const g=geom(v,state.hinge),ax=autoAxis(g),m=metrics(v,g,ax);
+    s+='<tr data-id="'+v.id+'" class="'+(v.id===state.v?'sel':'')+'"><td>'+v.short+'</td><td>'+(v.price?Math.round(v.price)+' zł':'—')+'</td><td class="'+(trayH(v)>8?'warn':'')+'">'+trayH(v)+' cm</td><td>'+v.entryTxt+'</td>'
+     +'<td class="'+cls(m.pass,80,70)+'">'+Math.round(m.pass)+'</td><td class="'+cls(m.front,90,70)+'">'+m.front+'</td>'
+     +'<td class="'+cls(m.shoulder,40,35)+'">'+Math.round(m.shoulder)+'</td><td class="'+cls(m.knee,40,35)+'">'+Math.round(m.knee)+'</td><td>'+m.free.toFixed(2).replace('.',',')+' m²</td></tr>';});
+  $('cmp').innerHTML=s+'</tbody>';
+  $('cmp').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{state.v=tr.dataset.id;update();});
+}
+
+/* ---------- 3D ---------- */
+let renderer,scene,camera,controls,dyn,walls={},ceiling,cabMats=[];
+function rng(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+const CHIP=['#b7afa4','#8e8882','#c98b6b','#d9c3a2','#6c6965','#efe2cf','#a6b0b2','#b9785c'];
+function paintTile(x,px,py,s,k,seed){
+  const r=rng(seed);
+  if(k==='white'){x.fillStyle='#f2f1ed';x.fillRect(px,py,s,s);x.fillStyle='rgba(120,115,110,.05)';for(let i=0;i<120;i++)x.fillRect(px+r()*s,py+r()*s,2,2);}
+  else{x.fillStyle='#e7e1d7';x.fillRect(px,py,s,s);
+    for(let i=0;i<230;i++){x.fillStyle=CHIP[Math.floor(r()*CHIP.length)];const cx=px+r()*s,cy=py+r()*s,rr=0.8+r()*r()*5;
+      x.beginPath();x.ellipse(cx,cy,rr,rr*(0.5+r()*0.6),r()*3.14,0,6.283);x.fill();}}
+  x.strokeStyle='rgba(160,154,146,.9)';x.lineWidth=1.2;x.strokeRect(px+.6,py+.6,s-1.2,s-1.2);
+}
+function tileCanvas(wCm,hCm,o){o=o||{};const zBase=o.zBase||0,kind=o.kind||(z=>z<120?'sky':'white'),seed=o.seed||1,T=60;
+  const c=document.createElement('canvas');c.width=Math.ceil(wCm*PX);c.height=Math.ceil(hCm*PX);const x=c.getContext('2d');
+  for(let ci=0;ci<Math.ceil(wCm/T);ci++)for(let ri=Math.floor(zBase/T);ri<Math.ceil((zBase+hCm)/T);ri++){
+    const z0=ri*T;paintTile(x,ci*T*PX,(zBase+hCm-(z0+T))*PX,T*PX,kind(z0),seed*977+ci*31+ri*7);}
+  return c;}
+function texOf(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+const V=(x,y,h)=>new THREE.Vector3(x,h,-y);
+function quad(p0,p1,h0,h1,mat){const g=new THREE.BufferGeometry();const A=V(p0[0],p0[1],h0),B=V(p1[0],p1[1],h0),C=V(p1[0],p1[1],h1),D=V(p0[0],p0[1],h1);
+  g.setAttribute('position',new THREE.Float32BufferAttribute([A,B,C,A,C,D].flatMap(v=>[v.x,v.y,v.z]),3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;return m;}
+function box(x0,x1,y0,y1,h0,h1,mat,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h1-h0,y1-y0),mat);
+  m.position.set((x0+x1)/2,(h0+h1)/2,-(y0+y1)/2);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
+function seg(a,b,h0,h1,t,mat,parent){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(L+0.05,h1-h0,t),mat);m.position.set((a[0]+b[0])/2,(h0+h1)/2,-(a[1]+b[1])/2);
+  m.rotation.y=Math.atan2(dy,dx);m.castShadow=true;parent.add(m);return m;}
+function wall(p0,p1,holes,seed){const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);const c=tileCanvas(L,CEIL,{seed});const x=c.getContext('2d');
+  holes.forEach(h=>x.clearRect(h.u0*PX,(CEIL-h.z1)*PX,(h.u1-h.u0)*PX,(h.z1-h.z0)*PX));
+  const grp=new THREE.Group();grp.add(quad(p0,p1,0,CEIL,new THREE.MeshStandardMaterial({map:texOf(c),side:THREE.DoubleSide,alphaTest:.5,roughness:.8})));scene.add(grp);return grp;}
+
+const M={};
+function init3D(){
+  const view=$('view');
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  view.prepend(renderer.domElement);
+  scene=new THREE.Scene();scene.background=new THREE.Color(0xdcd8d2);
+  camera=new THREE.PerspectiveCamera(42,1,1,5000);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.addEventListener('change',render);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a4,0.55));
+  const amb=new THREE.AmbientLight(0xffffff,0.25);scene.add(amb);
+  const sun=new THREE.DirectionalLight(0xfff4e6,0.75);sun.position.set(40,330,-420);sun.target.position.set(130,0,-60);
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1200});sun.shadow.bias=-0.0008;
+  scene.add(sun,sun.target);
+  const pt=new THREE.PointLight(0xffffff,0.35,600);pt.position.set(111,230,-81);scene.add(pt);
+
+  M.white=new THREE.MeshStandardMaterial({color:0xf3f3f1,roughness:.35});
+  M.black=new THREE.MeshStandardMaterial({color:0x1b1b1b,roughness:.45,metalness:.3});
+  M.ceramic=new THREE.MeshStandardMaterial({color:0xfafafa,roughness:.18});
+  M.glass=new THREE.MeshPhysicalMaterial({color:0xd8eef2,transparent:true,opacity:.2,roughness:.05,side:THREE.DoubleSide,depthWrite:false});
+  M.sky=new THREE.MeshBasicMaterial({color:0xcfe6f5});
+  M.grey=new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.6});
+  M.terr=new THREE.MeshStandardMaterial({map:texOf(tileCanvas(60,120,{kind:()=>'sky',seed:7})),roughness:.8});
+  M.silver=new THREE.MeshStandardMaterial({map:texOf(tileCanvas(60,60,{kind:()=>'white',seed:9})),roughness:.8});
+
+  // podłoga
+  const fc=tileCanvas(W,H,{kind:()=>'sky',seed:3});scene.add(quad([0,0],[W,0],0,0,new THREE.MeshStandardMaterial({map:texOf(fc),roughness:.8})));
+  const fl=scene.children[scene.children.length-1];fl.geometry.dispose();
+  { const g=new THREE.BufferGeometry();const pts=[V(0,0,0),V(W,0,0),V(W,H,0),V(0,0,0),V(W,H,0),V(0,H,0)];
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flatMap(v=>[v.x,v.y,v.z]),3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();fl.geometry=g;}
+  // ściany (p0 = lewa strona patrząc ze środka)
+  walls.door=wall([W,0],[0,0],[{u0:134,u1:222,z0:0,z1:205}],11);
+  walls.window=wall([0,H],[W,H],[{u0:4,u1:98,z0:110,z1:230}],12);
+  walls.left=wall([0,0],[0,H],[],13);
+  walls.right=wall([W,H],[W,0],[{u0:7,u1:67,z0:105,z1:135}],14);
+  // ościeżnica drzwi
+  box(-1,1,-12,0,0,207,M.white,walls.door);box(87,89,-12,0,0,207,M.white,walls.door);box(-1,89,-12,0,205,207,M.white,walls.door);
+  // szpaleta i okno
+  const wg=walls.window;
+  box(4,98,H,H+35,108.5,110,M.silver,wg);box(2.5,4,H,H+35,110,230,M.silver,wg);box(98,99.5,H,H+35,110,230,M.silver,wg);box(4,98,H,H+35,230,231.5,M.silver,wg);
+  box(4,98,H+30,H+36,110,116,M.white,wg);box(4,98,H+30,H+36,224,230,M.white,wg);box(4,10,H+30,H+36,110,230,M.white,wg);box(92,98,H+30,H+36,110,230,M.white,wg);
+  box(48,54,H+30,H+36,110,230,M.white,wg);
+  const gl=box(4,98,H+32,H+33,110,230,M.glass,wg);gl.castShadow=false;
+  const sk=quad([-60,H+160],[160,H+160],-40,320,M.sky);wg.add(sk);
+  // wnęka
+  const niche=new THREE.Mesh(new THREE.BoxGeometry(10,30,60),new THREE.MeshStandardMaterial({color:0xf2f1ed,roughness:.8,side:THREE.BackSide}));
+  niche.position.set(W+5,120,-125);walls.right.add(niche);
+  box(W-0.5,W,125,140,222,234,M.grey,walls.right);
+  // sufit
+  ceiling=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({color:0xf7f7f5,side:THREE.DoubleSide,roughness:.9}));
+  ceiling.rotation.x=Math.PI/2;ceiling.position.set(W/2,CEIL,-H/2);scene.add(ceiling);
+  // drabinka
+  for(const x of [101,148])box(x-1.2,x+1.2,3,6,25,145,M.black);
+  for(let h=30;h<=140;h+=10)box(101,148,4,5.5,h-.8,h+.8,M.black);
+  // umywalka – Otis + Bonica
+  const cab=new THREE.MeshStandardMaterial({color:CABC.dab,roughness:.6});cabMats.push(cab);
+  M.cab=cab;
+  box(0,44,62,162,25,80,cab);
+  [[62,122,52.6,80],[62,122,25,52.4],[122.2,162,25,80]].forEach(([y0,y1,h0,h1])=>{box(44,45.6,y0+.3,y1-.3,h0+.3,h1-.3,cab);
+    box(45.6,47.2,(y0+y1)/2-8,(y0+y1)/2+8,h1-6,h1-4.8,M.black);});
+  for(const [x,y] of [[4,66],[40,66],[4,158],[40,158],[4,122],[40,122]])box(x-1.5,x+1.5,y-1.5,y+1.5,0,25,M.black);
+  box(0,46.5,61,162,80,81.6,M.ceramic);
+  const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.3,40),new THREE.MeshStandardMaterial({color:0xe9e9e9,roughness:.25}));
+  bowl.scale.set(17,1,24);bowl.position.set(23,81.65,-91.5);scene.add(bowl);
+  box(21.5,24.5,90,93,81.7,81.9,M.black);
+  box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
+  box(0,15,62,122,140,200,cab);box(15,16,62.3,121.7,140.3,199.7,cab);box(16,17.5,62+4,62+6,160,180,M.black);
+  // ogrzewanie podłogowe nie jest widoczne :)
+  dyn=new THREE.Group();scene.add(dyn);
+  window.addEventListener('resize',resize);resize();
+  document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
+  setCam('iso');
+}
+function setCam(k){
+  const P={iso:{p:[-80,320,190],t:[135,70,-95],f:42},door:{p:[60,165,-4],t:[190,95,-140],f:72},vanity:{p:[30,160,-40],t:[200,90,-140],f:72},
+           wc:{p:[178,118,-46],t:[60,80,-140],f:75},top:{p:[111,560,-80],t:[111,0,-81],f:36}}[k];
+  camera.fov=P.f;camera.updateProjectionMatrix();camera.position.set(...P.p);controls.target.set(...P.t);controls.update();render();
+}
+function resize(){const v=$('view');const w=v.clientWidth,h=v.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
+function render(){if(!renderer)return;
+  const cx=camera.position.x,cy=-camera.position.z,ch=camera.position.y;
+  walls.left.visible=cx>=0;walls.right.visible=cx<=W;walls.door.visible=cy>=0;walls.window.visible=cy<=H;ceiling.visible=ch<CEIL;
+  renderer.render(scene,camera);}
+
+function build3D(v,g,axis){
+  if(!renderer)return;
+  M.cab.color.setHex(CABC[state.cab]);
+  while(dyn.children.length){const c=dyn.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+  const th=trayH(v),top=th+v.glassH;
+  // brodzik
+  const sh=new THREE.Shape(g.fp.map(p=>new THREE.Vector2(p[0],p[1])));
+  const tray=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false}),M.ceramic);
+  tray.rotation.x=-Math.PI/2;tray.castShadow=tray.receiveShadow=true;dyn.add(tray);
+  const c=centroid(g.fp);
+  const drain=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.4,24),v.id==='durasan'?M.grey:M.black);drain.position.set(c[0]+8,th+.2,-(c[1]+8));dyn.add(drain);
+  // szkło
+  let prev=null;
+  g.panels.forEach((p,i)=>{
+    const door=p.k==='door';
+    if(door&&state.open)return;
+    if(door&&g.leaf)return;
+    seg(p.a,p.b,th,top,.8,M.glass,dyn).castShadow=false;
+    seg(p.a,p.b,top-1.8,top,2,M.black,dyn);seg(p.a,p.b,th,th+1.2,2,M.black,dyn);
+    if(prev!==p.k||i===0)box(p.a[0]-1,p.a[0]+1,p.a[1]-1,p.a[1]+1,th,top,M.black,dyn);
+    const nx=g.panels[i+1];if(!nx||nx.k!==p.k)box(p.b[0]-1,p.b[0]+1,p.b[1]-1,p.b[1]+1,th,top,M.black,dyn);
+    prev=p.k;});
+  if(g.leaf){const{hinge:h,free:f,n,r,fold}=g.leaf;
+    let ends;
+    if(!state.open)ends=[[h,f]];
+    else if(fold)ends=[[h,[h[0]-r,h[1]-1]],[[h[0],h[1]-3],[h[0]-r,h[1]-3]]];
+    else ends=[[h,[h[0]+n[0]*r,h[1]+n[1]*r]]];
+    ends.forEach(([a,b])=>{seg(a,b,th,top,.8,M.glass,dyn).castShadow=false;seg(a,b,top-1.8,top,2,M.black,dyn);
+      box(b[0]-1,b[0]+1,b[1]-1,b[1]+1,th,top,M.black,dyn);});
+    const hb=ends[0][1];box(hb[0]-1.2,hb[0]+1.2,hb[1]-1.2,hb[1]+1.2,th+90,th+120,M.black,dyn);
+  }
+  // WC
+  box(202,222,axis-30,axis+30,0,120,M.terr,dyn);
+  box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
+  box(200,222,axis-30,axis+30,135,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,135.5,239.5,M.cab,dyn);
+  box(198.5,199.4,axis-2,axis+2,140,160,M.black,dyn);
+  const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,14,40),M.ceramic);bw.scale.set(26,1,18);bw.position.set(176,35,-axis);bw.castShadow=true;dyn.add(bw);
+  const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2,40),M.white);seat.scale.set(26.5,1,18.2);seat.position.set(176,43,-axis);seat.castShadow=true;dyn.add(seat);
+  box(190,202,axis-15,axis+15,28,44,M.ceramic,dyn);
+  // postać
+  if(state.person){const pg=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc8a48a,roughness:.7});
+    const legs=new THREE.Mesh(new THREE.CylinderGeometry(13,10,88,24),skin);legs.position.y=44;legs.scale.z=.7;pg.add(legs);
+    const torso=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),skin);torso.scale.set(23,36,13);torso.position.y=120;pg.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(11,20,16),skin);head.position.y=168;pg.add(head);
+    pg.traverse(o=>o.castShadow=true);pg.position.set(c[0],th,-c[1]);pg.rotation.y=Math.atan2(g.entry.n[0],-g.entry.n[1]);
+    dyn.add(pg);}
+  render();
+}
+
+try{init3D();}catch(e){$('view').innerHTML='<div style="padding:20px">Podgląd 3D niedostępny ('+e.message+'). Rzut i porównanie poniżej działają.</div>';renderer=null;}
+update();
+})();
+</script>
+</body>
+</html>
