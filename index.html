@@ -20,6 +20,8 @@ body{margin:0;padding:16px;background:var(--c-bg);font-family:var(--font-sans,sy
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{border:1px solid var(--c-border);background:var(--c-card);color:var(--c-fg);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .chip b{font-weight:600}
+.clab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--c-muted);align-self:center;width:52px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
 .chip small{color:var(--c-muted);margin-left:4px}
 .chip[aria-pressed="true"]{background:var(--c-pri);color:var(--c-pri-fg);border-color:var(--c-pri)}
 .chip[aria-pressed="true"] small{color:inherit;opacity:.85}
@@ -58,7 +60,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
 </head>
 <body>
 <div class="wrap">
-  <div class="chips" id="chips"></div>
+  <div class="chips"><span class="clab">Kabina</span><span id="chips" class="chips" style="margin:0"></span></div>
+  <div class="chips"><span class="clab">Płytki</span><span id="tchips" class="chips" style="margin:0"></span></div>
 
   <div class="view" id="view">
     <div class="cams">
@@ -96,6 +99,17 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <div class="metrics" id="metrics"></div>
       <div class="note" id="vnote"></div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Układ płytek – <span id="tname"></span></h3>
+    <div id="tdesc" style="font-size:13px"></div>
+    <div class="tablewrap" style="margin-top:10px"><table id="tcmp"></table></div>
+    <div class="ctl" style="margin-top:10px;grid-template-columns:auto 70px auto 70px">
+      <span>Mam Skyprim (szt.)</span><input type="number" id="haveS" value="45" min="0" style="width:70px">
+      <span>Mam Silver Peak (szt.)</span><input type="number" id="haveW" value="39" min="0" style="width:70px">
+    </div>
+    <div class="note">Liczę sztuki 60×60 bez zapasu: podłoga (12), ściany, zabudowa Geberitu (4), szpaleta okna (8), wnęka (2). Ścinek poniżej połowy płytki liczę jako pół sztuki. Domyślnie wpisałem 15 op. Skyprim i 13 op. Silver Peak po 3 szt. Wpisz faktyczne ilości razem z klasą II. Dla każdego układu doliczyłbym 2–3 szt. zapasu.</div>
   </div>
 
   <div class="card plan" style="margin-top:12px">
@@ -146,7 +160,51 @@ const VARIANTS=[
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
 
-const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false};
+const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'pol'};
+
+const LAYOUTS=[
+ {id:'pol',short:'Pół na pół',name:'Klasyczny pół na pół (120 cm)',split:120,geb:'sky',rev:'white',
+  desc:'Obecny plan: terrazzo na podłodze i dwa rzędy na ścianach, wyżej biel. Uwaga: parapet jest na 110 cm, a podział na 120, więc po bokach okna zostaje ok. 10-centymetrowy pasek terrazzo. Można to wyrównać, układając dolne rzędy z docinką albo przesuwając podział.'},
+ {id:'cokol',short:'Niski cokół 60',name:'Niski cokół – jeden rząd terrazzo',split:60,geb:'white',rev:'white',
+  desc:'Jeden rząd terrazzo jak szeroka listwa, nad nim cała biel (zabudowa WC też biała). Najjaśniejsza wersja, łazienka optycznie wyższa i większa. Terrazzo „wychodzi” z podłogi na ściany.'},
+ {id:'wysoki',short:'Wysoki pas 180',name:'Odwrócone proporcje – terrazzo do 180 cm',split:180,geb:'sky',rev:'white',
+  desc:'Trzy rzędy terrazzo, biały tylko pas pod sufitem. Przytulniej i bardziej „hotelowo”. Linia 180 cm przecina okno w połowie wysokości, co może wyglądać ciekawie albo przypadkowo. Zużywa najwięcej Skyprim.'},
+ {id:'mokra',short:'Terrazzo w kabinie',name:'Strefa mokra – terrazzo w kabinie do sufitu',mode:'shower',geb:'sky',rev:'white',
+  desc:'Ściany kabiny w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Reszta ścian biała, podłoga i zabudowa WC w terrazzo. Prysznic wygląda jak osobny „blok”, a reszta zostaje jasna. Biała wnęka wyraźnie odcina się od terrazzo.'},
+ {id:'okno',short:'Ściana z oknem',name:'Ściana z oknem w całości w terrazzo',mode:'wall',wall:'window',geb:'white',rev:'sky',
+  desc:'Cała ściana z oknem razem ze szpaletą w terrazzo, okno wygląda jak wycięte w bryle. Ta ściana obejmuje też tył kabiny, a pozostałe są białe. To pierwsza ściana, którą widzisz od drzwi, więc daje mocny efekt przy małym zużyciu.'},
+ {id:'akcent',short:'Ściana prysznic + WC',name:'Ściana akcentowa: prysznic + WC',mode:'wall',wall:'right',geb:'sky',rev:'white',
+  desc:'Cała prawa ściana (kabina, wnęka, zabudowa Geberitu) w terrazzo do sufitu, pozostałe białe. Spina prysznic i WC w jedną strefę, a biała wnęka i szafka nad WC dobrze się na niej odcinają.'},
+ {id:'total',short:'Terrazzo wszędzie',name:'Monolit – terrazzo na wszystkim',mode:'all',geb:'sky',rev:'white',
+  desc:'Podłoga i wszystkie ściany do sufitu w terrazzo, biała tylko wnęka i szpaleta. Bardzo spójnie i odważnie, ale przy wzorzystej płytce w 3,6 m² może być „gęsto”. Wymaga dokupienia sporej ilości Skyprim.'}
+];
+const WALLDEF={door:{p0:[222,0],p1:[0,0],holes:[{u0:134,u1:222,z0:0,z1:205}],seed:11},
+ window:{p0:[0,162],p1:[222,162],holes:[{u0:4,u1:98,z0:110,z1:230}],seed:12},
+ left:{p0:[0,0],p1:[0,162],holes:[],seed:13},
+ right:{p0:[222,162],p1:[222,0],holes:[{u0:7,u1:67,z0:105,z1:135}],seed:14}};
+for(const k in WALLDEF){const d=WALLDEF[k];d.L=Math.hypot(d.p1[0]-d.p0[0],d.p1[1]-d.p0[1]);}
+const curL=()=>LAYOUTS.find(l=>l.id===state.layout);
+function wallRegions(lay,wid,L,g){
+  const R=(u0,u1,z0,z1,k,ou)=>({u0,u1,z0,z1,k,ou:ou||0});
+  if(lay.split!=null)return[R(0,L,0,lay.split,'sky'),R(0,L,lay.split,240,'white')];
+  if(lay.mode==='all')return[R(0,L,0,240,'sky')];
+  if(lay.mode==='wall')return[R(0,L,0,240,wid===lay.wall?'sky':'white')];
+  const out=[R(0,L,0,240,'white')];
+  if(wid==='window'){const xs=shX(g.fp,161.5);out.push(R(xs,L,0,240,'sky',xs));}
+  if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,'sky',0));}
+  return out;
+}
+function countLayout(lay,g){
+  const cnt={sky:12,white:2};cnt[lay.geb]+=4;cnt[lay.rev]+=8;
+  for(const wid in WALLDEF){const d=WALLDEF[wid],regs=wallRegions(lay,wid,d.L,g),cells={};
+    for(let u=2.5;u<d.L;u+=5)for(let z=2.5;z<240;z+=5){
+      if(d.holes.some(h=>u>h.u0&&u<h.u1&&z>h.z0&&z<h.z1))continue;
+      let ri=-1;for(let i=regs.length-1;i>=0;i--){const r=regs[i];if(u>=r.u0&&u<r.u1&&z>=r.z0&&z<r.z1){ri=i;break;}}
+      if(ri<0)continue;const r=regs[ri],key=ri+':'+Math.floor((u-r.ou)/60)+':'+Math.floor(z/60);cells[key]=(cells[key]||0)+25;}
+    for(const k in cells){cnt[regs[+k.split(':')[0]].k]+=cells[k]/3600>0.5?1:0.5;}}
+  return{sky:Math.ceil(cnt.sky),white:Math.ceil(cnt.white)};
+}
+
 const CABC={dab:0xc9a67c,kaszmir:0xcbbfae,bialy:0xf1f0ec,grafit:0x4a4846};
 const cur=()=>VARIANTS.find(v=>v.id===state.v);
 const trayH=v=>state.tray==='model'?v.trayH:+state.tray;
@@ -246,6 +304,8 @@ $('wcAuto').onchange=e=>{state.wcAuto=e.target.checked;update();};
 $('wcAxis').oninput=e=>{state.wcAxis=+e.target.value;state.wcAuto=false;$('wcAuto').checked=false;update();};
 $('cab').onchange=e=>{state.cab=e.target.value;update();};
 $('person').onchange=e=>{state.person=e.target.checked;update();};
+$('haveS').oninput=$('haveW').oninput=()=>update();
+LAYOUTS.forEach(l=>{const b=document.createElement('button');b.className='chip';b.dataset.id=l.id;b.innerHTML='<b>'+l.short+'</b>';b.onclick=()=>{state.layout=l.id;update();};$('tchips').appendChild(b);});
 
 function update(){
   const v=cur(),g=geom(v,state.hinge);
@@ -253,7 +313,8 @@ function update(){
   if(state.wcAuto){$('wcAxis').value=axis;}
   $('wcAxisTxt').textContent='oś '+axis+' cm od ściany z drzwiami';
   const m=metrics(v,g,axis);
-  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===v.id));
+  document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===v.id));
+  document.querySelectorAll('#tchips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===state.layout));
   $('hinge').disabled=v.door!=='hinge';$('hingeL').style.opacity=v.door==='hinge'?1:.45;
   $('title3d').textContent=v.name;
   const th=trayH(v);
@@ -275,6 +336,7 @@ function update(){
   $('vnote').textContent=v.note;
   drawPlan(v,g,axis,m);
   drawTable(axis);
+  drawTiles(g);
   build3D(v,g,axis);
 }
 
@@ -333,6 +395,16 @@ function drawPlan(v,g,axis,m){
   s+='</svg>';
   $('plan').innerHTML=s;
 }
+function drawTiles(g){
+  const lay=curL(),hs=+$('haveS').value||0,hw=+$('haveW').value||0;
+  $('tname').textContent=lay.name;$('tdesc').textContent=lay.desc;
+  const sw=k=>'<span class="sw" style="background:'+(k==='sky'?'#cdb9a0':'#f2f1ed;border:1px solid #bbb')+'"></span>';
+  const diff=(need,have)=>{const d=have-need;return '<span class="'+(d>=2?'ok':d>=0?'warn':'bad')+'">'+(d>=0?'+'+d:d)+'</span>';};
+  let s='<thead><tr><th>Układ</th><th>'+sw('sky')+'Skyprim</th><th>vs masz</th><th>'+sw('white')+'Silver Peak</th><th>vs masz</th></tr></thead><tbody>';
+  LAYOUTS.forEach(l=>{const c=countLayout(l,g);s+='<tr data-id="'+l.id+'" class="'+(l.id===state.layout?'sel':'')+'"><td>'+l.short+'</td><td>'+c.sky+' szt.</td><td>'+diff(c.sky,hs)+'</td><td>'+c.white+' szt.</td><td>'+diff(c.white,hw)+'</td></tr>';});
+  $('tcmp').innerHTML=s+'</tbody>';
+  $('tcmp').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{state.layout=tr.dataset.id;update();});
+}
 function centroid(fp){let sx=0,sy=0,n=0;for(let x=W-100;x<W;x+=3)for(let y=H-100;y<H;y+=3)if(inPoly(fp,x,y)){sx+=x;sy+=y;n++;}return[sx/n,sy/n];}
 
 function drawTable(){
@@ -373,6 +445,15 @@ function box(x0,x1,y0,y1,h0,h1,mat,parent){const m=new THREE.Mesh(new THREE.BoxG
 function seg(a,b,h0,h1,t,mat,parent){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
   const m=new THREE.Mesh(new THREE.BoxGeometry(L+0.05,h1-h0,t),mat);m.position.set((a[0]+b[0])/2,(h0+h1)/2,-(a[1]+b[1])/2);
   m.rotation.y=Math.atan2(dy,dx);m.castShadow=true;parent.add(m);return m;}
+function paintRegions(L,regs,holes,seed){const c=document.createElement('canvas');c.width=Math.ceil(L*PX);c.height=CEIL*PX;const x=c.getContext('2d');
+  regs.forEach(r=>{x.save();x.beginPath();x.rect(r.u0*PX,(CEIL-r.z1)*PX,(r.u1-r.u0)*PX,(r.z1-r.z0)*PX);x.clip();
+    for(let ci=Math.floor((r.u0-r.ou)/60);ci<Math.ceil((r.u1-r.ou)/60);ci++)for(let zi=Math.floor(r.z0/60);zi<Math.ceil(r.z1/60);zi++){const u=r.ou+ci*60,z=zi*60;paintTile(x,u*PX,(CEIL-z-60)*PX,60*PX,r.k,seed*977+ci*31+zi*7+(r.k==='sky'?0:5000)+Math.round(r.ou));}
+    x.restore();});
+  holes.forEach(h=>x.clearRect(h.u0*PX,(CEIL-h.z1)*PX,(h.u1-h.u0)*PX,(h.z1-h.z0)*PX));return c;}
+let paintedKey='';
+function repaintWalls(lay,g){const key=lay.id+(lay.mode==='shower'?shX(g.fp,161.5)+'/'+shY(g.fp,221.5):'');if(key===paintedKey)return;paintedKey=key;
+  for(const wid in WALLDEF){const d=WALLDEF[wid];const old=d.mat.map;d.mat.map=texOf(paintRegions(d.L,wallRegions(lay,wid,d.L,g),d.holes,d.seed));d.mat.needsUpdate=true;if(old)old.dispose();}
+  M.geb.map=lay.geb==='sky'?M.tTerr:M.tSilverTall;M.reveal.map=lay.rev==='sky'?M.tTerr:M.tSilver;M.geb.needsUpdate=M.reveal.needsUpdate=true;}
 function wall(p0,p1,holes,seed){const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);const c=tileCanvas(L,CEIL,{seed});const x=c.getContext('2d');
   holes.forEach(h=>x.clearRect(h.u0*PX,(CEIL-h.z1)*PX,(h.u1-h.u0)*PX,(h.z1-h.z0)*PX));
   const grp=new THREE.Group();grp.add(quad(p0,p1,0,CEIL,new THREE.MeshStandardMaterial({map:texOf(c),side:THREE.DoubleSide,alphaTest:.5,roughness:.8})));scene.add(grp);return grp;}
@@ -409,15 +490,14 @@ function init3D(){
     g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flatMap(v=>[v.x,v.y,v.z]),3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();fl.geometry=g;}
   // ściany (p0 = lewa strona patrząc ze środka)
-  walls.door=wall([W,0],[0,0],[{u0:134,u1:222,z0:0,z1:205}],11);
-  walls.window=wall([0,H],[W,H],[{u0:4,u1:98,z0:110,z1:230}],12);
-  walls.left=wall([0,0],[0,H],[],13);
-  walls.right=wall([W,H],[W,0],[{u0:7,u1:67,z0:105,z1:135}],14);
+  for(const wid in WALLDEF){const d=WALLDEF[wid];d.mat=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,alphaTest:.5,roughness:.8});const grp=new THREE.Group();grp.add(quad(d.p0,d.p1,0,CEIL,d.mat));scene.add(grp);walls[wid]=grp;}
+  M.tTerr=texOf(tileCanvas(60,120,{kind:()=>'sky',seed:7}));M.tSilver=texOf(tileCanvas(60,60,{kind:()=>'white',seed:9}));M.tSilverTall=texOf(tileCanvas(60,120,{kind:()=>'white',seed:8}));
+  M.geb=new THREE.MeshStandardMaterial({map:M.tTerr,roughness:.8});M.reveal=new THREE.MeshStandardMaterial({map:M.tSilver,roughness:.8});
   // ościeżnica drzwi
   box(-1,1,-12,0,0,207,M.white,walls.door);box(87,89,-12,0,0,207,M.white,walls.door);box(-1,89,-12,0,205,207,M.white,walls.door);
   // szpaleta i okno
   const wg=walls.window;
-  box(4,98,H,H+35,108.5,110,M.silver,wg);box(2.5,4,H,H+35,110,230,M.silver,wg);box(98,99.5,H,H+35,110,230,M.silver,wg);box(4,98,H,H+35,230,231.5,M.silver,wg);
+  box(4,98,H,H+35,108.5,110,M.reveal,wg);box(2.5,4,H,H+35,110,230,M.reveal,wg);box(98,99.5,H,H+35,110,230,M.reveal,wg);box(4,98,H,H+35,230,231.5,M.reveal,wg);
   box(4,98,H+30,H+36,110,116,M.white,wg);box(4,98,H+30,H+36,224,230,M.white,wg);box(4,10,H+30,H+36,110,230,M.white,wg);box(92,98,H+30,H+36,110,230,M.white,wg);
   box(48,54,H+30,H+36,110,230,M.white,wg);
   const gl=box(4,98,H+32,H+33,110,230,M.glass,wg);gl.castShadow=false;
@@ -464,6 +544,7 @@ function render(){if(!renderer)return;
 
 function build3D(v,g,axis){
   if(!renderer)return;
+  repaintWalls(curL(),g);
   M.cab.color.setHex(CABC[state.cab]);
   while(dyn.children.length){const c=dyn.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
   const th=trayH(v),top=th+v.glassH;
@@ -494,7 +575,7 @@ function build3D(v,g,axis){
     const hb=ends[0][1];box(hb[0]-1.2,hb[0]+1.2,hb[1]-1.2,hb[1]+1.2,th+90,th+120,M.black,dyn);
   }
   // WC
-  box(202,222,axis-30,axis+30,0,120,M.terr,dyn);
+  box(202,222,axis-30,axis+30,0,120,M.geb,dyn);
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
   box(200,222,axis-30,axis+30,135,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,135.5,239.5,M.cab,dyn);
   box(198.5,199.4,axis-2,axis+2,140,160,M.black,dyn);
