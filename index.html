@@ -131,7 +131,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
     <ul class="ass">
       <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Skyprim jest na podłodze i ścianach do 120 cm, wyżej Silver Peak biały.</li>
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
-      <li>Okno ma otwór 94 × 120 cm, parapet na 110 cm, szpaletę ok. 35 cm. Stoi przy lewym narożniku, nad szafką 40.</li>
+      <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm, nad nią szafka do sufitu. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
@@ -167,8 +167,8 @@ const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxi
 
 const LAYOUTS=[
  {id:'twoj',short:'Twój wariant',name:'Twój wariant',mode:'custom',geb:'white',rev:'sky',
-  walls:{window:'sky',door:'sky',left:{split:120},right:'sky'},shower:'white',
-  desc:'Kabina biała do sufitu, a zabudowa Geberitu biała. Nad zabudową terrazzo, ale przy włączonej szafce nad WC prawie jej nie widać (przełącznik w ustawieniach). Ściana z oknem w terrazzo razem ze szpaletą, poza częścią w kabinie. Ściana z umywalką pół na pół (dół terrazzo, od 120 cm biel). Ściana z drzwiami i grzejnikiem cała w terrazzo.'},
+  walls:{window:'sky',door:'sky',left:{cols:[[0,60,'sky'],[60,162,'white']]},right:'sky'},shower:'white',
+  desc:'Kabina biała do sufitu, a zabudowa Geberitu biała. Nad zabudową terrazzo, ale przy włączonej szafce nad WC prawie jej nie widać (przełącznik w ustawieniach). Ściana z oknem w terrazzo razem ze szpaletą, poza częścią w kabinie. Na ścianie z umywalką pierwsza kolumna od drzwi jest w terrazzo do sufitu, a dwie kolejne (za umywalką) są białe. Ściana z drzwiami i grzejnikiem cała w terrazzo.'},
  {id:'pol',short:'Pół na pół',name:'Klasyczny pół na pół (120 cm)',split:120,geb:'sky',rev:'white',
   desc:'Obecny plan: terrazzo na podłodze i dwa rzędy na ścianach, wyżej biel. Uwaga: parapet jest na 110 cm, a podział na 120, więc po bokach okna zostaje ok. 10-centymetrowy pasek terrazzo. Można to wyrównać, układając dolne rzędy z docinką albo przesuwając podział.'},
  {id:'cokol',short:'Niski cokół 60',name:'Niski cokół – jeden rząd terrazzo',split:60,geb:'white',rev:'white',
@@ -185,7 +185,7 @@ const LAYOUTS=[
   desc:'Podłoga i wszystkie ściany do sufitu w terrazzo, biała tylko wnęka i szpaleta. Bardzo spójnie i odważnie, ale przy wzorzystej płytce w 3,6 m² może być „gęsto”. Wymaga dokupienia sporej ilości Skyprim.'}
 ];
 const WALLDEF={door:{p0:[222,0],p1:[0,0],holes:[{u0:134,u1:222,z0:0,z1:205}],seed:11},
- window:{p0:[0,162],p1:[222,162],holes:[{u0:4,u1:98,z0:110,z1:230}],seed:12},
+ window:{p0:[0,162],p1:[222,162],holes:[{u0:0,u1:94,z0:110,z1:240}],seed:12},
  left:{p0:[0,0],p1:[0,162],holes:[],seed:13},
  right:{p0:[222,162],p1:[222,0],holes:[{u0:7,u1:67,z0:105,z1:135}],seed:14}};
 for(const k in WALLDEF){const d=WALLDEF[k];d.L=Math.hypot(d.p1[0]-d.p0[0],d.p1[1]-d.p0[1]);}
@@ -194,7 +194,7 @@ function wallRegions(lay,wid,L,g){
   const R=(u0,u1,z0,z1,k,ou)=>({u0,u1,z0,z1,k,ou:ou||0});
   if(lay.split!=null)return[R(0,L,0,lay.split,'sky'),R(0,L,lay.split,240,'white')];
   if(lay.mode==='all')return[R(0,L,0,240,'sky')];
-  if(lay.mode==='custom'){const w=lay.walls[wid];const out=typeof w==='string'?[R(0,L,0,240,w)]:[R(0,L,0,w.split,'sky'),R(0,L,w.split,240,'white')];
+  if(lay.mode==='custom'){const w=lay.walls[wid];const out=typeof w==='string'?[R(0,L,0,240,w)]:w.cols?w.cols.map(c=>R(c[0],c[1],0,240,c[2],c[0])):[R(0,L,0,w.split,'sky'),R(0,L,w.split,240,'white')];
     if(wid==='window'){const xs=shX(g.fp,161.5);out.push(R(xs,L,0,240,lay.shower,xs));}
     if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,lay.shower,0));}
     return out;}
@@ -204,8 +204,9 @@ function wallRegions(lay,wid,L,g){
   if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,'sky',0));}
   return out;
 }
+function leftRevKind(lay,g){const regs=wallRegions(lay,'left',162,g);let k='white';regs.forEach(r=>{if(161>=r.u0&&161<r.u1&&175>=r.z0&&175<r.z1)k=r.k;});return k;}
 function countLayout(lay,g){
-  const cnt={sky:12,white:2};cnt[lay.geb]+=4;cnt[lay.rev]+=8;
+  const cnt={sky:12,white:2};cnt[lay.geb]+=4;cnt[lay.rev]+=5;cnt[leftRevKind(lay,g)]+=3;
   for(const wid in WALLDEF){const d=WALLDEF[wid],regs=wallRegions(lay,wid,d.L,g),cells={};
     for(let u=2.5;u<d.L;u+=5)for(let z=2.5;z<240;z+=5){
       if(d.holes.some(h=>u>h.u0&&u<h.u1&&z>h.z0&&z<h.z1))continue;
@@ -362,8 +363,8 @@ function drawPlan(v,g,axis,m){
   // drzwi
   s+='<rect x="0" y="'+H+'" width="88" height="12" fill="var(--c-floor)"/><text class="lbl m" x="44" y="'+(H+20)+'" text-anchor="middle">drzwi 80</text>';
   // okno + szpaleta
-  s+='<rect x="4" y="-36" width="94" height="36" fill="var(--c-floor)" opacity=".7"/><line x1="4" y1="-30" x2="98" y2="-30" stroke="var(--c-glass)" stroke-width="1.6"/>';
-  s+='<text class="lbl m" x="51" y="-38.5" text-anchor="middle">okno 94, parapet 110, szpaleta ~35</text>';
+  s+='<rect x="0" y="-36" width="94" height="36" fill="var(--c-floor)" opacity=".7"/><line x1="0" y1="-30" x2="94" y2="-30" stroke="var(--c-glass)" stroke-width="1.6"/>';
+  s+='<text class="lbl m" x="47" y="-38.5" text-anchor="middle">okno 94, parapet 110, do sufitu, szpaleta ~35</text>';
   // szafki
   s+='<rect x="0" y="'+sy(162)+'" width="44" height="100" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
   s+='<line x1="0" y1="'+sy(122)+'" x2="44" y2="'+sy(122)+'" stroke="var(--c-fg)" stroke-width=".4"/>';
@@ -464,7 +465,7 @@ function paintRegions(L,regs,holes,seed){const c=document.createElement('canvas'
 let paintedKey='';
 function repaintWalls(lay,g){const key=lay.id+(lay.mode==='shower'||lay.mode==='custom'?shX(g.fp,161.5)+'/'+shY(g.fp,221.5):'');if(key===paintedKey)return;paintedKey=key;
   for(const wid in WALLDEF){const d=WALLDEF[wid];const old=d.mat.map;d.mat.map=texOf(paintRegions(d.L,wallRegions(lay,wid,d.L,g),d.holes,d.seed));d.mat.needsUpdate=true;if(old)old.dispose();}
-  M.geb.map=lay.geb==='sky'?M.tTerr:M.tSilverTall;M.reveal.map=lay.rev==='sky'?M.tTerr:M.tSilver;M.geb.needsUpdate=M.reveal.needsUpdate=true;}
+  M.geb.map=lay.geb==='sky'?M.tTerr:M.tSilverTall;M.reveal.map=lay.rev==='sky'?M.tTerr:M.tSilver;M.revealL.map=leftRevKind(lay,g)==='sky'?M.tTerr:M.tSilver;M.geb.needsUpdate=M.reveal.needsUpdate=M.revealL.needsUpdate=true;}
 function wall(p0,p1,holes,seed){const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);const c=tileCanvas(L,CEIL,{seed});const x=c.getContext('2d');
   holes.forEach(h=>x.clearRect(h.u0*PX,(CEIL-h.z1)*PX,(h.u1-h.u0)*PX,(h.z1-h.z0)*PX));
   const grp=new THREE.Group();grp.add(quad(p0,p1,0,CEIL,new THREE.MeshStandardMaterial({map:texOf(c),side:THREE.DoubleSide,alphaTest:.5,roughness:.8})));scene.add(grp);return grp;}
@@ -503,15 +504,16 @@ function init3D(){
   // ściany (p0 = lewa strona patrząc ze środka)
   for(const wid in WALLDEF){const d=WALLDEF[wid];d.mat=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,alphaTest:.5,roughness:.8});const grp=new THREE.Group();grp.add(quad(d.p0,d.p1,0,CEIL,d.mat));scene.add(grp);walls[wid]=grp;}
   M.tTerr=texOf(tileCanvas(60,120,{kind:()=>'sky',seed:7}));M.tSilver=texOf(tileCanvas(60,60,{kind:()=>'white',seed:9}));M.tSilverTall=texOf(tileCanvas(60,120,{kind:()=>'white',seed:8}));
-  M.geb=new THREE.MeshStandardMaterial({map:M.tTerr,roughness:.8});M.reveal=new THREE.MeshStandardMaterial({map:M.tSilver,roughness:.8});
+  M.geb=new THREE.MeshStandardMaterial({map:M.tTerr,roughness:.8});M.reveal=new THREE.MeshStandardMaterial({map:M.tSilver,roughness:.8});M.revealL=new THREE.MeshStandardMaterial({map:M.tSilver,roughness:.8});
   // ościeżnica drzwi
   box(-1,1,-12,0,0,207,M.white,walls.door);box(87,89,-12,0,0,207,M.white,walls.door);box(-1,89,-12,0,205,207,M.white,walls.door);
   // szpaleta i okno
   const wg=walls.window;
-  box(4,98,H,H+35,108.5,110,M.reveal,wg);box(2.5,4,H,H+35,110,230,M.reveal,wg);box(98,99.5,H,H+35,110,230,M.reveal,wg);box(4,98,H,H+35,230,231.5,M.reveal,wg);
-  box(4,98,H+30,H+36,110,116,M.white,wg);box(4,98,H+30,H+36,224,230,M.white,wg);box(4,10,H+30,H+36,110,230,M.white,wg);box(92,98,H+30,H+36,110,230,M.white,wg);
-  box(48,54,H+30,H+36,110,230,M.white,wg);
-  const gl=box(4,98,H+32,H+33,110,230,M.glass,wg);gl.castShadow=false;
+  box(0,94,H,H+35,108.5,110,M.reveal,wg);box(94,95.5,H,H+35,110,240,M.reveal,wg);box(-1.5,0,H,H+35,110,240,M.revealL,walls.left);
+  M.ceil2=new THREE.Mesh(new THREE.PlaneGeometry(94,35),new THREE.MeshStandardMaterial({color:0xf7f7f5,side:THREE.DoubleSide,roughness:.9}));M.ceil2.rotation.x=Math.PI/2;M.ceil2.position.set(47,CEIL,-(H+17.5));scene.add(M.ceil2);
+  box(0,94,H+30,H+36,110,116,M.white,wg);box(0,94,H+30,H+36,234,240,M.white,wg);box(0,6,H+30,H+36,110,240,M.white,wg);box(88,94,H+30,H+36,110,240,M.white,wg);
+  box(44,50,H+30,H+36,110,240,M.white,wg);
+  const gl=box(0,94,H+32,H+33,110,240,M.glass,wg);gl.castShadow=false;
   const sk=quad([-60,H+160],[160,H+160],-40,320,M.sky);wg.add(sk);
   // wnęka
   const niche=new THREE.Mesh(new THREE.BoxGeometry(10,30,60),new THREE.MeshStandardMaterial({color:0xf2f1ed,roughness:.8,side:THREE.BackSide}));
@@ -550,7 +552,7 @@ function setCam(k){
 function resize(){const v=$('view');const w=v.clientWidth,h=v.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
 function render(){if(!renderer)return;
   const cx=camera.position.x,cy=-camera.position.z,ch=camera.position.y;
-  walls.left.visible=cx>=0;walls.right.visible=cx<=W;walls.door.visible=cy>=0;walls.window.visible=cy<=H;ceiling.visible=ch<CEIL;
+  walls.left.visible=cx>=0;walls.right.visible=cx<=W;walls.door.visible=cy>=0;walls.window.visible=cy<=H;ceiling.visible=ch<CEIL;M.ceil2.visible=ch<CEIL&&walls.window.visible;
   renderer.render(scene,camera);}
 
 function build3D(v,g,axis){
