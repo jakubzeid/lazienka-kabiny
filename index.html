@@ -109,10 +109,10 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
     <div id="tdesc" style="font-size:13px"></div>
     <div class="tablewrap" style="margin-top:10px"><table id="tcmp"></table></div>
     <div class="ctl" style="margin-top:10px;grid-template-columns:auto 70px auto 70px">
-      <span>Mam Skyprim (szt.)</span><input type="number" id="haveS" value="45" min="0" style="width:70px">
-      <span>Mam Silver Peak (szt.)</span><input type="number" id="haveW" value="39" min="0" style="width:70px">
+      <span>Mam Colore Arte (szt.)</span><input type="number" id="haveS" value="50" min="0" style="width:70px">
+      <span>Mam Silver Peak (szt.)</span><input type="number" id="haveW" value="45" min="0" style="width:70px">
     </div>
-    <div class="note">Liczę sztuki 60×60 bez zapasu: podłoga (12), ściany, zabudowa Geberitu (4), szpaleta okna (8), wnęka (2). Ścinek poniżej połowy płytki liczę jako pół sztuki. Domyślnie wpisałem 15 op. Skyprim i 13 op. Silver Peak po 3 szt. Wpisz faktyczne ilości razem z klasą II. Dla każdego układu doliczyłbym 2–3 szt. zapasu.</div>
+    <div class="note">Liczę sztuki 60×60 bez zapasu: podłoga (12), ściany, zabudowa Geberitu (4), szpaleta okna (8), wnęka (2). Ścinek poniżej połowy płytki liczę jako pół sztuki. Ilości są wpisane według zamówień z 14.12. Colore Arte to 17,9 m² z Komfortu, czyli 10 op. po 5 szt. (50 szt.). Silver Peak z Nexterio to 13 op. gat. I i 2 op. gat. II po 3 szt. (45 szt.). Dla każdego układu doliczyłbym 2–3 szt. zapasu.</div>
   </div>
 
   <div class="card plan" style="margin-top:12px">
@@ -129,11 +129,11 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
   <div class="card" style="margin-top:12px">
     <h3>Założenia (do sprawdzenia na miejscu)</h3>
     <ul class="ass">
-      <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Skyprim jest na podłodze i ścianach do 120 cm, wyżej Silver Peak biały.</li>
+      <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Płytki: Colore Arte (Tubądzin, wzór kamienia/terrazzo, kupione w Komforcie) i Silver Peak white mat (Cersanit, z Nexterio). Wzór Colore w wizualizacji jest umowny.</li>
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm, nad nią szafka do sufitu. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm. Nad nią stoi szafka. W zamówieniu jest wisząca Bonica 60 kaszmir (S1050-015), ale jej wymiary i miejsce są do potwierdzenia. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
@@ -177,7 +177,7 @@ const LAYOUTS=[
  {id:'cokol',short:'Niski cokół 60',name:'Niski cokół – jeden rząd terrazzo',split:60,geb:'white',rev:'white',
   desc:'Jeden rząd terrazzo jak szeroka listwa, nad nim cała biel (zabudowa WC też biała). Najjaśniejsza wersja, łazienka optycznie wyższa i większa. Terrazzo „wychodzi” z podłogi na ściany.'},
  {id:'wysoki',short:'Wysoki pas 180',name:'Odwrócone proporcje – terrazzo do 180 cm',split:180,geb:'sky',rev:'white',
-  desc:'Trzy rzędy terrazzo, biały tylko pas pod sufitem. Przytulniej i bardziej „hotelowo”. Linia 180 cm przecina okno w połowie wysokości, co może wyglądać ciekawie albo przypadkowo. Zużywa najwięcej Skyprim.'},
+  desc:'Trzy rzędy terrazzo, biały tylko pas pod sufitem. Przytulniej i bardziej „hotelowo”. Linia 180 cm przecina okno w połowie wysokości, co może wyglądać ciekawie albo przypadkowo. Zużywa najwięcej Colore.'},
  {id:'mokra',short:'Terrazzo w kabinie',name:'Strefa mokra – terrazzo w kabinie do sufitu',mode:'shower',geb:'sky',rev:'white',
   desc:'Ściany kabiny w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Reszta ścian biała, podłoga i zabudowa WC w terrazzo. Prysznic wygląda jak osobny „blok”, a reszta zostaje jasna. Biała wnęka wyraźnie odcina się od terrazzo.'},
  {id:'okno',short:'Ściana z oknem',name:'Ściana z oknem w całości w terrazzo',mode:'wall',wall:'window',geb:'white',rev:'sky',
@@ -185,7 +185,7 @@ const LAYOUTS=[
  {id:'akcent',short:'Ściana prysznic + WC',name:'Ściana akcentowa: prysznic + WC',mode:'wall',wall:'right',geb:'sky',rev:'white',
   desc:'Cała prawa ściana (kabina, wnęka, zabudowa Geberitu) w terrazzo do sufitu, pozostałe białe. Spina prysznic i WC w jedną strefę, a biała wnęka i szafka nad WC dobrze się na niej odcinają.'},
  {id:'total',short:'Terrazzo wszędzie',name:'Monolit – terrazzo na wszystkim',mode:'all',geb:'sky',rev:'white',
-  desc:'Podłoga i wszystkie ściany do sufitu w terrazzo, biała tylko wnęka i szpaleta. Bardzo spójnie i odważnie, ale przy wzorzystej płytce w 3,6 m² może być „gęsto”. Wymaga dokupienia sporej ilości Skyprim.'}
+  desc:'Podłoga i wszystkie ściany do sufitu w terrazzo, biała tylko wnęka i szpaleta. Bardzo spójnie i odważnie, ale przy wzorzystej płytce w 3,6 m² może być „gęsto”. Wymaga dokupienia Colore.'}
 ];
 const WALLDEF={door:{p0:[222,0],p1:[0,0],holes:[{u0:134,u1:222,z0:0,z1:205}],seed:11},
  window:{p0:[0,162],p1:[222,162],holes:[{u0:0,u1:94,z0:110,z1:240}],seed:12},
@@ -415,7 +415,7 @@ function drawTiles(g){
   $('tname').textContent=lay.name;$('tdesc').textContent=lay.desc;
   const sw=k=>'<span class="sw" style="background:'+(k==='sky'?'#cdb9a0':'#f2f1ed;border:1px solid #bbb')+'"></span>';
   const diff=(need,have)=>{const d=have-need;return '<span class="'+(d>=2?'ok':d>=0?'warn':'bad')+'">'+(d>=0?'+'+d:d)+'</span>';};
-  let s='<thead><tr><th>Układ</th><th>'+sw('sky')+'Skyprim</th><th>vs masz</th><th>'+sw('white')+'Silver Peak</th><th>vs masz</th></tr></thead><tbody>';
+  let s='<thead><tr><th>Układ</th><th>'+sw('sky')+'Colore Arte</th><th>vs masz</th><th>'+sw('white')+'Silver Peak</th><th>vs masz</th></tr></thead><tbody>';
   LAYOUTS.forEach(l=>{const c=countLayout(l,g);s+='<tr data-id="'+l.id+'" class="'+(l.id===state.layout?'sel':'')+'"><td>'+l.short+'</td><td>'+c.sky+' szt.</td><td>'+diff(c.sky,hs)+'</td><td>'+c.white+' szt.</td><td>'+diff(c.white,hw)+'</td></tr>';});
   $('tcmp').innerHTML=s+'</tbody>';
   $('tcmp').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{state.layout=tr.dataset.id;update();});
