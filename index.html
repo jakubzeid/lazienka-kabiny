@@ -15,7 +15,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-floor:#3a3631;--c-wall:#6f6a63;--c-furn:#6a5f50;--c-shower:rgba(90,170,200,.25);--c-glass:#6cc3e6}}
 :root[data-theme="dark"]{--c-floor:#3a3631;--c-wall:#6f6a63;--c-furn:#6a5f50;--c-shower:rgba(90,170,200,.25);--c-glass:#6cc3e6}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--c-bg);font-family:var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif);color:var(--c-fg);font-size:14px;line-height:1.4}
+body{margin:0;padding:16px;background:var(--c-bg);margin:0;font-family:var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif);color:var(--c-fg);font-size:14px;line-height:1.4}
 .wrap{max-width:1100px;margin:0 auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{border:1px solid var(--c-border);background:var(--c-card);color:var(--c-fg);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
@@ -457,7 +457,7 @@ function paintTile(x,px,py,s,k,seed){
   else{x.fillStyle='#e7e1d7';x.fillRect(px,py,s,s);
     for(let i=0;i<230;i++){x.fillStyle=CHIP[Math.floor(r()*CHIP.length)];const cx=px+r()*s,cy=py+r()*s,rr=0.8+r()*r()*5;
       x.beginPath();x.ellipse(cx,cy,rr,rr*(0.5+r()*0.6),r()*3.14,0,6.283);x.fill();}}
-  x.strokeStyle='rgba(160,154,146,.9)';x.lineWidth=1.2;x.strokeRect(px+.6,py+.6,s-1.2,s-1.2);
+  x.strokeStyle='rgba(160,154,146,.9)';x.lineWidth=.75;x.strokeRect(px+.375,py+.375,s-.75,s-.75);
 }
 function tileCanvas(wCm,hCm,o){o=o||{};const zBase=o.zBase||0,kind=o.kind||(z=>z<120?'sky':'white'),seed=o.seed||1,T=60;
   const c=document.createElement('canvas');c.width=Math.ceil(wCm*PX);c.height=Math.ceil(hCm*PX);const x=c.getContext('2d');
