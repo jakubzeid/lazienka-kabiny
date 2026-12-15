@@ -133,7 +133,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: cała płytka od ściany z grzejnikiem i docinka od strony kabiny, w pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
@@ -610,6 +610,9 @@ function build3D(v,g,axis){
   }
   // WC
   box(202,222,0,shY(g.fp,221.5)-1,0,120,M.geb,dyn);
+  {const yb=shY(g.fp,221.5)-1,c=document.createElement('canvas');c.width=Math.ceil(yb*PX);c.height=120*PX;const cx=c.getContext('2d');
+   for(let u=yb;u>-60;u-=60)for(let z=0;z<120;z+=60)paintTile(cx,(u-60)*PX,(120-z-60)*PX,60*PX,curL().geb,Math.round(u)*7+z+3);
+   if(M.lastFront)M.lastFront.dispose();M.lastFront=texOf(c);dyn.add(quad([201.9,yb],[201.9,0],0,120,new THREE.MeshStandardMaterial({map:M.lastFront,roughness:.8})));}
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
   if(state.wcCab){box(200,222,axis-30,axis+30,140,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,140.5,239.5,M.cab,dyn);
   box(198.5,199.4,axis-2,axis+2,145,165,M.black,dyn);}
