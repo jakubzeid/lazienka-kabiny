@@ -90,7 +90,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
         <div><label class="inl"><input type="checkbox" id="wcAuto" checked> automatycznie (środek miejsca)</label>
           <input type="range" id="wcAxis" min="30" max="55" step="1" value="36"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
         <span>Kolor szafek</span>
-        <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir">kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
+        <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir" selected>kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
         <span>Szafka nad WC</span>
         <label class="inl"><input type="checkbox" id="wcCab" checked> pokaż (do sufitu)</label>
         <span>Postać 180 cm</span>
@@ -163,7 +163,7 @@ const VARIANTS=[
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
 
-const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'w2',wcCab:true};
+const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
 
 const LAYOUTS=[
  {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
