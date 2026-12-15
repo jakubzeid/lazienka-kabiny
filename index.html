@@ -87,8 +87,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
         <span id="hingeL">Zawias drzwi</span>
         <select id="hinge"><option value="okno">od strony okna</option><option value="wc">od strony WC</option></select>
         <span>Oś WC</span>
-        <div><label class="inl"><input type="checkbox" id="wcAuto" checked> automatycznie (środek miejsca)</label>
-          <input type="range" id="wcAxis" min="30" max="55" step="1" value="36"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
+        <div><label class="inl"><input type="checkbox" id="wcAuto"> automatycznie (środek miejsca)</label>
+          <input type="range" id="wcAxis" min="30" max="55" step="1" value="38"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
         <span>Kolor szafek</span>
         <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir" selected>kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
         <span>Bonica nad WC</span>
@@ -169,7 +169,7 @@ const VARIANTS=[
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
 
-const state={v:'zes',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
+const state={v:'zes',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:38,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
 
 const LAYOUTS=[
  {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
@@ -443,7 +443,7 @@ function centroid(fp){let sx=0,sy=0,n=0;for(let x=W-100;x<W;x+=3)for(let y=H-100
 
 function drawTable(){
   let s='<thead><tr><th>Wariant</th><th>Cena</th><th>Brodzik</th><th>Wejście</th><th>Przejście</th><th>Przed wejściem</th><th>WC barki</th><th>WC kolana</th><th>Podłoga</th></tr></thead><tbody>';
-  VARIANTS.forEach(v=>{const g=geom(v,state.hinge),ax=autoAxis(g),m=metrics(v,g,ax);
+  VARIANTS.forEach(v=>{const g=geom(v,state.hinge),ax=state.wcAuto?autoAxis(g):state.wcAxis,m=metrics(v,g,ax);
     s+='<tr data-id="'+v.id+'" class="'+(v.id===state.v?'sel':'')+'"><td>'+v.short+'</td><td>'+(v.price?Math.round(v.price)+' zł':'—')+'</td><td class="'+(trayH(v)>8?'warn':'')+'">'+(trayH(v)>0?trayH(v)+' cm':'płytki')+'</td><td>'+v.entryTxt+'</td>'
      +'<td class="'+cls(m.pass,80,70)+'">'+Math.round(m.pass)+'</td><td class="'+cls(m.front,90,70)+'">'+m.front+'</td>'
      +'<td class="'+cls(m.shoulder,40,35)+'">'+Math.round(m.shoulder)+'</td><td class="'+cls(m.knee,40,35)+'">'+Math.round(m.knee)+'</td><td>'+m.free.toFixed(2).replace('.',',')+' m²</td></tr>';});
