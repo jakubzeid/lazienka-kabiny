@@ -133,7 +133,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
@@ -277,7 +277,7 @@ const autoAxis=g=>Math.max(30,Math.min(50,Math.round(Math.min(shY(g.fp,205),shY(
 function obstacle(x,y,axis,g,skipShower){
   if(x<0||x>W||y<0||y>H)return 'ściana';
   if(x<VAN.x1&&y>VAN.y0)return 'szafka';
-  if(x>202&&Math.abs(y-axis)<30)return 'zabudowa WC';
+  if(x>202&&y<shY(g.fp,221.5)-1)return 'zabudowa WC';
   if(x>149&&Math.abs(y-axis)<18)return 'WC';
   if(x>100&&x<150&&y<8)return 'drabinka';
   if(!skipShower&&inPoly(g.fp,x,y))return 'kabina';
@@ -377,7 +377,7 @@ function drawPlan(v,g,axis,m){
   // drabinka
   s+='<rect x="100" y="'+sy(8)+'" width="50" height="8" fill="#222"/><text class="lbl m" x="125" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
   // WC
-  s+='<rect x="202" y="'+sy(axis+30)+'" width="20" height="60" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
+  s+='<rect x="202" y="'+sy(shY(g.fp,221.5)-1)+'" width="20" height="'+(shY(g.fp,221.5)-1)+'" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
   s+='<rect x="149" y="'+sy(axis+18)+'" width="55" height="36" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
   s+='<line x1="140" y1="'+sy(axis)+'" x2="222" y2="'+sy(axis)+'" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="3 2"/>';
   s+='<text class="lbl" x="176" y="'+(sy(axis)+2)+'" text-anchor="middle">WC</text>';
@@ -591,7 +591,7 @@ function build3D(v,g,axis){
     const hb=ends[0][1];box(hb[0]-1.2,hb[0]+1.2,hb[1]-1.2,hb[1]+1.2,th+90,th+120,M.black,dyn);
   }
   // WC
-  box(202,222,axis-30,axis+30,0,120,M.geb,dyn);
+  box(202,222,0,shY(g.fp,221.5)-1,0,120,M.geb,dyn);
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
   if(state.wcCab){box(200,222,axis-30,axis+30,140,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,140.5,239.5,M.cab,dyn);
   box(198.5,199.4,axis-2,axis+2,145,165,M.black,dyn);}
