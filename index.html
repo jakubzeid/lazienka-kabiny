@@ -69,6 +69,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <button data-cam="door">Od drzwi</button>
       <button data-cam="vanity">Od umywalki</button>
       <button data-cam="wc">Na WC</button>
+      <button data-cam="back">Na drzwi</button>
       <button data-cam="top">Z góry</button>
     </div>
     <div class="title3d" id="title3d"></div>
@@ -90,6 +91,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
           <input type="range" id="wcAxis" min="30" max="55" step="1" value="36"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
         <span>Kolor szafek</span>
         <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir">kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
+        <span>Szafka nad WC</span>
+        <label class="inl"><input type="checkbox" id="wcCab" checked> pokaż (do sufitu)</label>
         <span>Postać 180 cm</span>
         <label class="inl"><input type="checkbox" id="person"> pokaż w kabinie</label>
       </div>
@@ -160,9 +163,12 @@ const VARIANTS=[
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
 
-const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'pol'};
+const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'twoj',wcCab:true};
 
 const LAYOUTS=[
+ {id:'twoj',short:'Twój wariant',name:'Twój wariant',mode:'custom',geb:'white',rev:'sky',
+  walls:{window:'sky',door:'sky',left:{split:120},right:'sky'},shower:'white',
+  desc:'Kabina biała do sufitu, a zabudowa Geberitu biała. Nad zabudową terrazzo, ale przy włączonej szafce nad WC prawie jej nie widać (przełącznik w ustawieniach). Ściana z oknem w terrazzo razem ze szpaletą, poza częścią w kabinie. Ściana z umywalką pół na pół (dół terrazzo, od 120 cm biel). Ściana z drzwiami i grzejnikiem cała w terrazzo.'},
  {id:'pol',short:'Pół na pół',name:'Klasyczny pół na pół (120 cm)',split:120,geb:'sky',rev:'white',
   desc:'Obecny plan: terrazzo na podłodze i dwa rzędy na ścianach, wyżej biel. Uwaga: parapet jest na 110 cm, a podział na 120, więc po bokach okna zostaje ok. 10-centymetrowy pasek terrazzo. Można to wyrównać, układając dolne rzędy z docinką albo przesuwając podział.'},
  {id:'cokol',short:'Niski cokół 60',name:'Niski cokół – jeden rząd terrazzo',split:60,geb:'white',rev:'white',
@@ -188,6 +194,10 @@ function wallRegions(lay,wid,L,g){
   const R=(u0,u1,z0,z1,k,ou)=>({u0,u1,z0,z1,k,ou:ou||0});
   if(lay.split!=null)return[R(0,L,0,lay.split,'sky'),R(0,L,lay.split,240,'white')];
   if(lay.mode==='all')return[R(0,L,0,240,'sky')];
+  if(lay.mode==='custom'){const w=lay.walls[wid];const out=typeof w==='string'?[R(0,L,0,240,w)]:[R(0,L,0,w.split,'sky'),R(0,L,w.split,240,'white')];
+    if(wid==='window'){const xs=shX(g.fp,161.5);out.push(R(xs,L,0,240,lay.shower,xs));}
+    if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,lay.shower,0));}
+    return out;}
   if(lay.mode==='wall')return[R(0,L,0,240,wid===lay.wall?'sky':'white')];
   const out=[R(0,L,0,240,'white')];
   if(wid==='window'){const xs=shX(g.fp,161.5);out.push(R(xs,L,0,240,'sky',xs));}
@@ -303,6 +313,7 @@ $('hinge').onchange=e=>{state.hinge=e.target.value;update();};
 $('wcAuto').onchange=e=>{state.wcAuto=e.target.checked;update();};
 $('wcAxis').oninput=e=>{state.wcAxis=+e.target.value;state.wcAuto=false;$('wcAuto').checked=false;update();};
 $('cab').onchange=e=>{state.cab=e.target.value;update();};
+$('wcCab').onchange=e=>{state.wcCab=e.target.checked;update();};
 $('person').onchange=e=>{state.person=e.target.checked;update();};
 $('haveS').oninput=$('haveW').oninput=()=>update();
 LAYOUTS.forEach(l=>{const b=document.createElement('button');b.className='chip';b.dataset.id=l.id;b.innerHTML='<b>'+l.short+'</b>';b.onclick=()=>{state.layout=l.id;update();};$('tchips').appendChild(b);});
@@ -451,7 +462,7 @@ function paintRegions(L,regs,holes,seed){const c=document.createElement('canvas'
     x.restore();});
   holes.forEach(h=>x.clearRect(h.u0*PX,(CEIL-h.z1)*PX,(h.u1-h.u0)*PX,(h.z1-h.z0)*PX));return c;}
 let paintedKey='';
-function repaintWalls(lay,g){const key=lay.id+(lay.mode==='shower'?shX(g.fp,161.5)+'/'+shY(g.fp,221.5):'');if(key===paintedKey)return;paintedKey=key;
+function repaintWalls(lay,g){const key=lay.id+(lay.mode==='shower'||lay.mode==='custom'?shX(g.fp,161.5)+'/'+shY(g.fp,221.5):'');if(key===paintedKey)return;paintedKey=key;
   for(const wid in WALLDEF){const d=WALLDEF[wid];const old=d.mat.map;d.mat.map=texOf(paintRegions(d.L,wallRegions(lay,wid,d.L,g),d.holes,d.seed));d.mat.needsUpdate=true;if(old)old.dispose();}
   M.geb.map=lay.geb==='sky'?M.tTerr:M.tSilverTall;M.reveal.map=lay.rev==='sky'?M.tTerr:M.tSilver;M.geb.needsUpdate=M.reveal.needsUpdate=true;}
 function wall(p0,p1,holes,seed){const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);const c=tileCanvas(L,CEIL,{seed});const x=c.getContext('2d');
@@ -533,7 +544,7 @@ function init3D(){
 }
 function setCam(k){
   const P={iso:{p:[-80,320,190],t:[135,70,-95],f:42},door:{p:[60,165,-4],t:[190,95,-140],f:72},vanity:{p:[30,160,-40],t:[200,90,-140],f:72},
-           wc:{p:[178,118,-46],t:[60,80,-140],f:75},top:{p:[111,560,-80],t:[111,0,-81],f:36}}[k];
+           wc:{p:[178,118,-46],t:[60,80,-140],f:75},back:{p:[150,165,-155],t:[90,95,0],f:75},top:{p:[111,560,-80],t:[111,0,-81],f:36}}[k];
   camera.fov=P.f;camera.updateProjectionMatrix();camera.position.set(...P.p);controls.target.set(...P.t);controls.update();render();
 }
 function resize(){const v=$('view');const w=v.clientWidth,h=v.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
@@ -577,8 +588,8 @@ function build3D(v,g,axis){
   // WC
   box(202,222,axis-30,axis+30,0,120,M.geb,dyn);
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
-  box(200,222,axis-30,axis+30,135,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,135.5,239.5,M.cab,dyn);
-  box(198.5,199.4,axis-2,axis+2,140,160,M.black,dyn);
+  if(state.wcCab){box(200,222,axis-30,axis+30,135,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,135.5,239.5,M.cab,dyn);
+  box(198.5,199.4,axis-2,axis+2,140,160,M.black,dyn);}
   const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,14,40),M.ceramic);bw.scale.set(26,1,18);bw.position.set(176,35,-axis);bw.castShadow=true;dyn.add(bw);
   const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2,40),M.white);seat.scale.set(26.5,1,18.2);seat.position.set(176,43,-axis);seat.castShadow=true;dyn.add(seat);
   box(190,202,axis-15,axis+15,28,44,M.ceramic,dyn);
