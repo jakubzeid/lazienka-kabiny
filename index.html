@@ -163,10 +163,13 @@ const VARIANTS=[
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
 
-const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'twoj',wcCab:true};
+const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'w2',wcCab:true};
 
 const LAYOUTS=[
- {id:'twoj',short:'Twój wariant',name:'Twój wariant',mode:'custom',geb:'white',rev:'sky',
+ {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',
+  walls:{window:'white',door:'white',left:{cols:[[0,60,'white'],[60,162,'sky']]},right:'white'},shower:'sky',
+  desc:'Kabina w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Ściana z oknem biała razem z parapetem i prawą szpaletą. Na ścianie z umywalką pierwsza kolumna od drzwi jest biała, a dwie kolejne (za umywalką i lustrem) w terrazzo do sufitu. Lewa szpaleta okna jest przedłużeniem tej ściany, więc też jest w terrazzo. Ściana z drzwiami i grzejnikiem biała, a zabudowa WC i ściana za nią białe.'},
+ {id:'twoj',short:'Wariant 1',name:'Wariant 1',mode:'custom',geb:'white',rev:'sky',
   walls:{window:'sky',door:'sky',left:{cols:[[0,60,'sky'],[60,162,'white']]},right:'sky'},shower:'white',
   desc:'Kabina biała do sufitu, a zabudowa Geberitu biała. Nad zabudową terrazzo, ale przy włączonej szafce nad WC prawie jej nie widać (przełącznik w ustawieniach). Ściana z oknem w terrazzo razem ze szpaletą, poza częścią w kabinie. Na ścianie z umywalką pierwsza kolumna od drzwi jest w terrazzo do sufitu, a dwie kolejne (za umywalką) są białe. Ściana z drzwiami i grzejnikiem cała w terrazzo.'},
  {id:'pol',short:'Pół na pół',name:'Klasyczny pół na pół (120 cm)',split:120,geb:'sky',rev:'white',
