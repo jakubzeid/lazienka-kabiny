@@ -166,9 +166,9 @@ const VARIANTS=[
 const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'dab',person:false,layout:'w2',wcCab:true};
 
 const LAYOUTS=[
- {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',
+ {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
   walls:{window:'white',door:'white',left:{cols:[[0,60,'white'],[60,162,'sky']]},right:'white'},shower:'sky',
-  desc:'Kabina w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Ściana z oknem biała razem z parapetem i prawą szpaletą. Na ścianie z umywalką pierwsza kolumna od drzwi jest biała, a dwie kolejne (za umywalką i lustrem) w terrazzo do sufitu. Lewa szpaleta okna jest przedłużeniem tej ściany, więc też jest w terrazzo. Ściana z drzwiami i grzejnikiem biała, a zabudowa WC i ściana za nią białe.'},
+  desc:'Kabina w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Ściana z oknem biała razem z parapetem i prawą szpaletą. Na ścianie z umywalką pierwsza kolumna od drzwi jest biała, a dwie kolejne (za umywalką i lustrem) w terrazzo do sufitu. Całe okno, łącznie z lewą szpaletą, jest białe. Ściana z drzwiami i grzejnikiem biała, a zabudowa WC i ściana za nią białe.'},
  {id:'twoj',short:'Wariant 1',name:'Wariant 1',mode:'custom',geb:'white',rev:'sky',
   walls:{window:'sky',door:'sky',left:{cols:[[0,60,'sky'],[60,162,'white']]},right:'sky'},shower:'white',
   desc:'Kabina biała do sufitu, a zabudowa Geberitu biała. Nad zabudową terrazzo, ale przy włączonej szafce nad WC prawie jej nie widać (przełącznik w ustawieniach). Ściana z oknem w terrazzo razem ze szpaletą, poza częścią w kabinie. Na ścianie z umywalką pierwsza kolumna od drzwi jest w terrazzo do sufitu, a dwie kolejne (za umywalką) są białe. Ściana z drzwiami i grzejnikiem cała w terrazzo.'},
@@ -207,7 +207,7 @@ function wallRegions(lay,wid,L,g){
   if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,'sky',0));}
   return out;
 }
-function leftRevKind(lay,g){const regs=wallRegions(lay,'left',162,g);let k='white';regs.forEach(r=>{if(161>=r.u0&&161<r.u1&&175>=r.z0&&175<r.z1)k=r.k;});return k;}
+function leftRevKind(lay,g){if(lay.revL)return lay.revL;const regs=wallRegions(lay,'left',162,g);let k='white';regs.forEach(r=>{if(161>=r.u0&&161<r.u1&&175>=r.z0&&175<r.z1)k=r.k;});return k;}
 function countLayout(lay,g){
   const cnt={sky:12,white:2};cnt[lay.geb]+=4;cnt[lay.rev]+=5;cnt[leftRevKind(lay,g)]+=3;
   for(const wid in WALLDEF){const d=WALLDEF[wid],regs=wallRegions(lay,wid,d.L,g),cells={};
