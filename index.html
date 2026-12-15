@@ -91,7 +91,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
           <input type="range" id="wcAxis" min="30" max="55" step="1" value="36"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
         <span>Kolor szafek</span>
         <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir" selected>kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
-        <span>Szafka nad WC</span>
+        <span>Bonica nad WC</span>
         <label class="inl"><input type="checkbox" id="wcCab" checked> pokaż (do sufitu)</label>
         <span>Postać 180 cm</span>
         <label class="inl"><input type="checkbox" id="person"> pokaż w kabinie</label>
@@ -133,7 +133,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm. Nad nią stoi szafka. W zamówieniu jest wisząca Bonica 60 kaszmir (S1050-015), ale jej wymiary i miejsce są do potwierdzenia. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
@@ -593,8 +593,8 @@ function build3D(v,g,axis){
   // WC
   box(202,222,axis-30,axis+30,0,120,M.geb,dyn);
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
-  if(state.wcCab){box(200,222,axis-30,axis+30,135,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,135.5,239.5,M.cab,dyn);
-  box(198.5,199.4,axis-2,axis+2,140,160,M.black,dyn);}
+  if(state.wcCab){box(200,222,axis-30,axis+30,140,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,140.5,239.5,M.cab,dyn);
+  box(198.5,199.4,axis-2,axis+2,145,165,M.black,dyn);}
   const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,14,40),M.ceramic);bw.scale.set(26,1,18);bw.position.set(176,35,-axis);bw.castShadow=true;dyn.add(bw);
   const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2,40),M.white);seat.scale.set(26.5,1,18.2);seat.position.set(176,43,-axis);seat.castShadow=true;dyn.add(seat);
   box(190,202,axis-15,axis+15,28,44,M.ceramic,dyn);
