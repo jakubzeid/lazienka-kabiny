@@ -133,7 +133,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: cała płytka od ściany z grzejnikiem i docinka od strony kabiny, w pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
@@ -203,14 +203,14 @@ function wallRegions(lay,wid,L,g){
   const R=(u0,u1,z0,z1,k,ou)=>({u0,u1,z0,z1,k,ou:ou||0});
   if(lay.split!=null)return[R(0,L,0,lay.split,'sky'),R(0,L,lay.split,240,'white')];
   if(lay.mode==='all')return[R(0,L,0,240,'sky')];
-  if(lay.mode==='custom'){const w=lay.walls[wid];const out=typeof w==='string'?[R(0,L,0,240,w)]:w.cols?w.cols.map(c=>R(c[0],c[1],0,240,c[2],c[0])):[R(0,L,0,w.split,'sky'),R(0,L,w.split,240,'white')];
-    if(wid==='window'){const xs=shX(g.fp,161.5);out.push(R(xs,L,0,240,lay.shower,xs));}
-    if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,lay.shower,0));}
+  if(lay.mode==='custom'){const w=lay.walls[wid];const out=typeof w==='string'?[R(0,L,0,240,w)]:w.cols?w.cols.map(c=>R(c[0],c[1],0,240,c[2],c[0]===0&&c[1]<L?c[1]:c[0])):[R(0,L,0,w.split,'sky'),R(0,L,w.split,240,'white')];
+    if(wid==='window'){const xs=shX(g.fp,161.5);out.forEach(r=>{if(r.u0===0&&r.u1===L)r.ou=xs;});out.push(R(xs,L,0,240,lay.shower,xs));}
+    if(wid==='right'){const ys=shY(g.fp,221.5);out.forEach(r=>{if(r.u0===0&&r.u1===L)r.ou=162-ys;});out.push(R(0,162-ys,0,240,lay.shower,162-ys));}
     return out;}
   if(lay.mode==='wall')return[R(0,L,0,240,wid===lay.wall?'sky':'white')];
   const out=[R(0,L,0,240,'white')];
-  if(wid==='window'){const xs=shX(g.fp,161.5);out.push(R(xs,L,0,240,'sky',xs));}
-  if(wid==='right'){const ys=shY(g.fp,221.5);out.push(R(0,162-ys,0,240,'sky',0));}
+  if(wid==='window'){const xs=shX(g.fp,161.5);out[0].ou=xs;out.push(R(xs,L,0,240,'sky',xs));}
+  if(wid==='right'){const ys=shY(g.fp,221.5);out[0].ou=162-ys;out.push(R(0,162-ys,0,240,'sky',162-ys));}
   return out;
 }
 function leftRevKind(lay,g){if(lay.revL)return lay.revL;const regs=wallRegions(lay,'left',162,g);let k='white';regs.forEach(r=>{if(161>=r.u0&&161<r.u1&&175>=r.z0&&175<r.z1)k=r.k;});return k;}
@@ -615,7 +615,7 @@ function build3D(v,g,axis){
   // WC
   box(202,222,0,shY(g.fp,221.5)-1,0,120,M.geb,dyn);
   {const yb=shY(g.fp,221.5)-1,c=document.createElement('canvas');c.width=Math.ceil(yb*PX);c.height=120*PX;const cx=c.getContext('2d');
-   for(let u=yb;u>-60;u-=60)for(let z=0;z<120;z+=60)paintTile(cx,(u-60)*PX,(120-z-60)*PX,60*PX,curL().geb,Math.round(u)*7+z+3);
+   for(let u=-1;u<yb;u+=60)for(let z=0;z<120;z+=60)paintTile(cx,u*PX,(120-z-60)*PX,60*PX,curL().geb,Math.round(u)*7+z+3);
    if(M.lastFront)M.lastFront.dispose();M.lastFront=texOf(c);dyn.add(quad([201.9,yb],[201.9,0],0,120,new THREE.MeshStandardMaterial({map:M.lastFront,roughness:.8})));}
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
   if(state.wcCab){box(200,222,axis-30,axis+30,140,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,140.5,239.5,M.cab,dyn);
