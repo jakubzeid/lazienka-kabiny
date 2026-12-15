@@ -549,7 +549,7 @@ function init3D(){
 }
 function setCam(k){
   const P={iso:{p:[-80,320,190],t:[135,70,-95],f:42},door:{p:[60,165,-4],t:[190,95,-140],f:72},vanity:{p:[30,160,-40],t:[200,90,-140],f:72},
-           wc:{p:[178,118,-46],t:[60,80,-140],f:75},back:{p:[150,165,-155],t:[90,95,0],f:75},top:{p:[111,560,-80],t:[111,0,-81],f:36}}[k];
+           wc:{p:[178,118,-46],t:[60,80,-140],f:75},back:{p:[105,170,-158],t:[115,95,0],f:80},top:{p:[111,560,-80],t:[111,0,-81],f:36}}[k];
   camera.fov=P.f;camera.updateProjectionMatrix();camera.position.set(...P.p);controls.target.set(...P.t);controls.update();render();
 }
 function resize(){const v=$('view');const w=v.clientWidth,h=v.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
