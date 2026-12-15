@@ -444,7 +444,7 @@ function init3D(){
   bowl.scale.set(17,1,24);bowl.position.set(23,81.65,-91.5);scene.add(bowl);
   box(21.5,24.5,90,93,81.7,81.9,M.black);
   box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
-  const mir=new THREE.MeshStandardMaterial({color:0xcfd8dc,roughness:.05,metalness:.9});box(0,1.2,66.5,116.5,110,180,M.black);box(1.2,1.6,67.5,115.5,111,179,mir);
+  const mir=new THREE.MeshStandardMaterial({color:0xe3ecf0,roughness:.12,metalness:.15});box(0,1.2,66.5,116.5,110,180,M.black);box(1.2,1.6,67.5,115.5,111,179,mir);
   // ogrzewanie podłogowe nie jest widoczne :)
   dyn=new THREE.Group();scene.add(dyn);
   window.addEventListener('resize',resize);resize();
