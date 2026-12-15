@@ -115,7 +115,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Skyprim jest na podłodze i ścianach do 120 cm, wyżej Silver Peak biały.</li>
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 × 120 cm, parapet na 110 cm, szpaletę ok. 35 cm. Stoi przy lewym narożniku, nad szafką 40.</li>
-      <li>Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
+      <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberit ma ok. 60 × 20 × 120 cm, nad nią szafka do sufitu. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
@@ -444,7 +444,7 @@ function init3D(){
   bowl.scale.set(17,1,24);bowl.position.set(23,81.65,-91.5);scene.add(bowl);
   box(21.5,24.5,90,93,81.7,81.9,M.black);
   box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
-  box(0,15,62,122,140,200,cab);box(15,16,62.3,121.7,140.3,199.7,cab);box(16,17.5,62+4,62+6,160,180,M.black);
+  const mir=new THREE.MeshStandardMaterial({color:0xcfd8dc,roughness:.05,metalness:.9});box(0,1.2,66.5,116.5,110,180,M.black);box(1.2,1.6,67.5,115.5,111,179,mir);
   // ogrzewanie podłogowe nie jest widoczne :)
   dyn=new THREE.Group();scene.add(dyn);
   window.addEventListener('resize',resize);resize();
