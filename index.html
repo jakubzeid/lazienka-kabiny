@@ -160,8 +160,8 @@ const VARIANTS=[
   note:'Drzwi uchylne na zewnątrz. Skośny front daje najwięcej miejsca przed WC.'},
  {id:'durasan',short:'Durasan Lena/Stella',name:'Durasan Lena (Castorama) / Stella Black (Leroy) – z brodzikiem',shape:'penta',glassH:195,trayH:15,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:798,
   note:'Castorama 798 zł, Leroy 1099 zł, brodzik w zestawie. Brodzik wysoki (15 cm), drzwi uchylne na zewnątrz, syfon raczej nie czarny.'},
- {id:'zes',short:'ZES 100×80 bez brodzika',name:'ZES KZ12B BL 100×80 czarna – bez brodzika, płytki + odpływ liniowy przy oknie',shape:'rectc',A:100,B:80,glassH:190,trayH:0,door:'slide',entry:40,entryTxt:'narożne, ok. 2×40 cm (do sprawdzenia)',price:null,linear:true,
-  note:'Kabina prostokątna 100 × 80 cm: 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Stoi na płytkach, bez brodzika. Podłoga ze spadkiem do odpływu liniowego przy ścianie z oknem. Ceny, wysokości ani szerokości wejścia nie udało się odczytać z Allegro (blokada), więc wartości są przybliżone. Wymaga odpływu w wylewce (patrz założenia).'},
+ {id:'zes',short:'ZES 100×80 bez brodzika',name:'ZES KZ12B BL 100×80 czarna – bez brodzika, płytki + odpływ liniowy przy oknie',shape:'rectc',A:100,B:80,glassH:190,trayH:0,door:'fold2',fold2:true,entry:40,entryTxt:'narożne, oba boki prawie w całości',price:null,linear:true,
+  note:'Kabina prostokątna 100 × 80 cm: 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Narożnik bez słupka, na obu bokach drzwi składane (po 2 skrzydła) zawieszone przy ścianach. Po złożeniu otwiera się prawie cały narożnik. Przyjąłem składanie do środka kabiny; przy składaniu na zewnątrz skrzydło od strony WC zahaczałoby o miskę. Stoi na płytkach, bez brodzika. Podłoga ze spadkiem do odpływu liniowego przy ścianie z oknem. Ceny, wysokości ani szerokości wejścia nie udało się odczytać z Allegro (blokada), więc wartości są przybliżone. Wymaga odpływu w wylewce (patrz założenia).'},
  {id:'rea',short:'Rea 80×100 (stary plan)',name:'Rea Rapid Fold 80 + ścianka 100 (poprzedni plan)',shape:'rect',glassH:195,trayH:5,door:'fold',entry:65,entryTxt:'ok. 65 cm',price:null,
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
@@ -260,8 +260,11 @@ function geom(v,hinge){
   } else if(v.shape==='rectc'){
     const A=v.A,B=v.B,e=v.entry;
     g.fp=[[W,H],[W-A,H],[W-A,H-B],[W,H-B]];
-    g.panels=[{a:[W,H-B],b:[W-A+e,H-B],k:'fixed'},{a:[W-A+e,H-B],b:[W-A,H-B],k:'door'},{a:[W-A,H-B],b:[W-A,H-B+e],k:'door'},{a:[W-A,H-B+e],b:[W-A,H],k:'fixed'}];
-    g.entry={a:[W-A+e,H-B],b:[W-A,H-B+e],n:[-Math.SQRT1_2,-Math.SQRT1_2]};
+    if(v.fold2){g.panels=[{a:[W,H-B],b:[W-A,H-B],k:'door'},{a:[W-A,H-B],b:[W-A,H],k:'door'}];
+      g.entry={a:[W-6,H-B],b:[W-A,H-6],n:[-Math.SQRT1_2,-Math.SQRT1_2]};
+      g.folds=[{hinge:[W,H-B],dir:[-1,0],inw:[0,1],L:A},{hinge:[W-A,H],dir:[0,-1],inw:[1,0],L:B}];}
+    else{g.panels=[{a:[W,H-B],b:[W-A+e,H-B],k:'fixed'},{a:[W-A+e,H-B],b:[W-A,H-B],k:'door'},{a:[W-A,H-B],b:[W-A,H-B+e],k:'door'},{a:[W-A,H-B+e],b:[W-A,H],k:'fixed'}];
+    g.entry={a:[W-A+e,H-B],b:[W-A,H-B+e],n:[-Math.SQRT1_2,-Math.SQRT1_2]};}
   } else {
     const A=100,B=80;
     g.fp=[[W,H],[W-A,H],[W-A,H-B],[W,H-B]];
@@ -341,7 +344,7 @@ function update(){
   $('hinge').disabled=v.door!=='hinge';$('hingeL').style.opacity=v.door==='hinge'?1:.45;
   $('title3d').textContent=v.name;
   const th=trayH(v);
-  const doorTxt={slide:'przesuwne',hinge:'uchylne (na zewnątrz)',fold:'składane'}[v.door];
+  const doorTxt={slide:'przesuwne',hinge:'uchylne (na zewnątrz)',fold:'składane',fold2:'2× składane, narożne'}[v.door];
   $('metrics').innerHTML=[
     ['Cena zestawu',fmt(v.price),''],
     ['Brodzik / próg',th>0?th+' cm':'brak – płytki',th>8?'warn':'ok'],
@@ -404,6 +407,10 @@ function drawPlan(v,g,axis,m){
       s+='<path d="M'+P(f)+' A'+r+','+r+' 0 0 '+(cross>0?0:1)+' '+P(o)+'" fill="none" stroke="var(--c-door)" stroke-width=".6" stroke-dasharray="2 1.5"/>';
       if(state.open)s+='<line x1="'+h[0].toFixed(1)+'" y1="'+sy(h[1]).toFixed(1)+'" x2="'+o[0].toFixed(1)+'" y2="'+sy(o[1]).toFixed(1)+'" stroke="var(--c-door)" stroke-width="1.8"/>';}}
   if(v.linear){s+='<rect x="'+(W-v.A+8)+'" y="'+sy(H-3)+'" width="'+(v.A-16)+'" height="6" fill="#222"/><text class="lbl m" x="'+(W-v.A/2)+'" y="'+(sy(H-3)+12)+'" text-anchor="middle">odpływ liniowy</text>';}
+  if(g.folds)g.folds.forEach(f=>{const r=f.L/2,h=f.hinge,a=[h[0]+f.dir[0]*r,h[1]+f.dir[1]*r],b=[h[0]+f.inw[0]*r,h[1]+f.inw[1]*r];
+    const cr=f.dir[0]*f.inw[1]-f.dir[1]*f.inw[0];
+    s+='<path d="M'+a[0]+','+sy(a[1])+' A'+r+','+r+' 0 0 '+(cr>0?1:0)+' '+b[0]+','+sy(b[1])+'" fill="none" stroke="var(--c-door)" stroke-width=".6" stroke-dasharray="2 1.5"/>';
+    if(state.open)s+='<line x1="'+(h[0]+f.dir[0]*2)+'" y1="'+sy(h[1]+f.dir[1]*2)+'" x2="'+(h[0]+f.dir[0]*2+f.inw[0]*r)+'" y2="'+sy(h[1]+f.dir[1]*2+f.inw[1]*r)+'" stroke="var(--c-door)" stroke-width="2.4"/>';});
   // osoba
   if(state.person){const c=centroid(g.fp);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+sy(c[1]).toFixed(1)+'" rx="23" ry="13" transform="rotate('+(-Math.atan2(g.entry.n[1],g.entry.n[0])*180/Math.PI+90)+' '+c[0].toFixed(1)+' '+sy(c[1]).toFixed(1)+')" fill="none" stroke="var(--c-fg)" stroke-width=".6"/>';}
   // wymiary
@@ -591,6 +598,8 @@ function build3D(v,g,axis){
     if(prev!==p.k||i===0)box(p.a[0]-1,p.a[0]+1,p.a[1]-1,p.a[1]+1,th,top,M.black,dyn);
     const nx=g.panels[i+1];if(!nx||nx.k!==p.k)box(p.b[0]-1,p.b[0]+1,p.b[1]-1,p.b[1]+1,th,top,M.black,dyn);
     prev=p.k;});
+  if(g.folds&&state.open)g.folds.forEach(f=>{[1.5,3.5].forEach((off,i)=>{const a=[f.hinge[0]+f.dir[0]*off,f.hinge[1]+f.dir[1]*off],b=[a[0]+f.inw[0]*f.L/2,a[1]+f.inw[1]*f.L/2];
+    seg(a,b,th,th+v.glassH,.8,M.glass,dyn).castShadow=false;seg(a,b,th+v.glassH-1.8,th+v.glassH,1.6,M.black,dyn);if(i)box(b[0]-1,b[0]+1,b[1]-1,b[1]+1,th+95,th+115,M.black,dyn);});});
   if(g.leaf){const{hinge:h,free:f,n,r,fold}=g.leaf;
     let ends;
     if(!state.open)ends=[[h,f]];
