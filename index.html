@@ -135,6 +135,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
+      <li>Wariant bez brodzika (ZES 100×80) wymaga odpływu liniowego zatopionego w wylewce. Pod odpływ i spadek potrzeba zwykle 7–10 cm wysokości. Przy istniejącej wylewce z podłogówką oznacza to kucie, z ryzykiem dla rur grzewczych, albo podniesienie podłogi w kabinie.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
   </div>
@@ -159,11 +160,13 @@ const VARIANTS=[
   note:'Drzwi uchylne na zewnątrz. Skośny front daje najwięcej miejsca przed WC.'},
  {id:'durasan',short:'Durasan Lena/Stella',name:'Durasan Lena (Castorama) / Stella Black (Leroy) – z brodzikiem',shape:'penta',glassH:195,trayH:15,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:798,
   note:'Castorama 798 zł, Leroy 1099 zł, brodzik w zestawie. Brodzik wysoki (15 cm), drzwi uchylne na zewnątrz, syfon raczej nie czarny.'},
+ {id:'zes',short:'ZES 100×80 bez brodzika',name:'ZES KZ12B BL 100×80 czarna – bez brodzika, płytki + odpływ liniowy przy oknie',shape:'rectc',A:100,B:80,glassH:190,trayH:0,door:'slide',entry:40,entryTxt:'narożne, ok. 2×40 cm (do sprawdzenia)',price:null,linear:true,
+  note:'Kabina prostokątna 100 × 80 cm: 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Stoi na płytkach, bez brodzika. Podłoga ze spadkiem do odpływu liniowego przy ścianie z oknem. Ceny, wysokości ani szerokości wejścia nie udało się odczytać z Allegro (blokada), więc wartości są przybliżone. Wymaga odpływu w wylewce (patrz założenia).'},
  {id:'rea',short:'Rea 80×100 (stary plan)',name:'Rea Rapid Fold 80 + ścianka 100 (poprzedni plan)',shape:'rect',glassH:195,trayH:5,door:'fold',entry:65,entryTxt:'ok. 65 cm',price:null,
   note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
 ];
 
-const state={v:'rio-polo',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
+const state={v:'zes',tray:'model',open:false,hinge:'okno',wcAuto:true,wcAxis:36,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
 
 const LAYOUTS=[
  {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
@@ -254,6 +257,11 @@ function geom(v,hinge){
     const hp=hinge==='okno'?Q0:Q1,fe=hinge==='okno'?Q1:Q0;
     g.entry={a:Q0,b:Q1,n};
     g.leaf={hinge:hp,free:fe,n,r:dw};
+  } else if(v.shape==='rectc'){
+    const A=v.A,B=v.B,e=v.entry;
+    g.fp=[[W,H],[W-A,H],[W-A,H-B],[W,H-B]];
+    g.panels=[{a:[W,H-B],b:[W-A+e,H-B],k:'fixed'},{a:[W-A+e,H-B],b:[W-A,H-B],k:'door'},{a:[W-A,H-B],b:[W-A,H-B+e],k:'door'},{a:[W-A,H-B+e],b:[W-A,H],k:'fixed'}];
+    g.entry={a:[W-A+e,H-B],b:[W-A,H-B+e],n:[-Math.SQRT1_2,-Math.SQRT1_2]};
   } else {
     const A=100,B=80;
     g.fp=[[W,H],[W-A,H],[W-A,H-B],[W,H-B]];
@@ -336,7 +344,7 @@ function update(){
   const doorTxt={slide:'przesuwne',hinge:'uchylne (na zewnątrz)',fold:'składane'}[v.door];
   $('metrics').innerHTML=[
     ['Cena zestawu',fmt(v.price),''],
-    ['Brodzik / próg',th+' cm',th>8?'warn':'ok'],
+    ['Brodzik / próg',th>0?th+' cm':'brak – płytki',th>8?'warn':'ok'],
     ['Drzwi',doorTxt,''],
     ['Wejście',v.entryTxt,''],
     ['Wysokość z brodzikiem',m.top+' cm (do sufitu '+(CEIL-m.top)+')',''],
@@ -395,6 +403,7 @@ function drawPlan(v,g,axis,m){
       const cross=(f[0]-h[0])*(o[1]-h[1])-(f[1]-h[1])*(o[0]-h[0]);
       s+='<path d="M'+P(f)+' A'+r+','+r+' 0 0 '+(cross>0?0:1)+' '+P(o)+'" fill="none" stroke="var(--c-door)" stroke-width=".6" stroke-dasharray="2 1.5"/>';
       if(state.open)s+='<line x1="'+h[0].toFixed(1)+'" y1="'+sy(h[1]).toFixed(1)+'" x2="'+o[0].toFixed(1)+'" y2="'+sy(o[1]).toFixed(1)+'" stroke="var(--c-door)" stroke-width="1.8"/>';}}
+  if(v.linear){s+='<rect x="'+(W-v.A+8)+'" y="'+sy(H-3)+'" width="'+(v.A-16)+'" height="6" fill="#222"/><text class="lbl m" x="'+(W-v.A/2)+'" y="'+(sy(H-3)+12)+'" text-anchor="middle">odpływ liniowy</text>';}
   // osoba
   if(state.person){const c=centroid(g.fp);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+sy(c[1]).toFixed(1)+'" rx="23" ry="13" transform="rotate('+(-Math.atan2(g.entry.n[1],g.entry.n[0])*180/Math.PI+90)+' '+c[0].toFixed(1)+' '+sy(c[1]).toFixed(1)+')" fill="none" stroke="var(--c-fg)" stroke-width=".6"/>';}
   // wymiary
@@ -425,7 +434,7 @@ function centroid(fp){let sx=0,sy=0,n=0;for(let x=W-100;x<W;x+=3)for(let y=H-100
 function drawTable(){
   let s='<thead><tr><th>Wariant</th><th>Cena</th><th>Brodzik</th><th>Wejście</th><th>Przejście</th><th>Przed wejściem</th><th>WC barki</th><th>WC kolana</th><th>Podłoga</th></tr></thead><tbody>';
   VARIANTS.forEach(v=>{const g=geom(v,state.hinge),ax=autoAxis(g),m=metrics(v,g,ax);
-    s+='<tr data-id="'+v.id+'" class="'+(v.id===state.v?'sel':'')+'"><td>'+v.short+'</td><td>'+(v.price?Math.round(v.price)+' zł':'—')+'</td><td class="'+(trayH(v)>8?'warn':'')+'">'+trayH(v)+' cm</td><td>'+v.entryTxt+'</td>'
+    s+='<tr data-id="'+v.id+'" class="'+(v.id===state.v?'sel':'')+'"><td>'+v.short+'</td><td>'+(v.price?Math.round(v.price)+' zł':'—')+'</td><td class="'+(trayH(v)>8?'warn':'')+'">'+(trayH(v)>0?trayH(v)+' cm':'płytki')+'</td><td>'+v.entryTxt+'</td>'
      +'<td class="'+cls(m.pass,80,70)+'">'+Math.round(m.pass)+'</td><td class="'+cls(m.front,90,70)+'">'+m.front+'</td>'
      +'<td class="'+cls(m.shoulder,40,35)+'">'+Math.round(m.shoulder)+'</td><td class="'+cls(m.knee,40,35)+'">'+Math.round(m.knee)+'</td><td>'+m.free.toFixed(2).replace('.',',')+' m²</td></tr>';});
   $('cmp').innerHTML=s+'</tbody>';
@@ -566,10 +575,11 @@ function build3D(v,g,axis){
   const th=trayH(v),top=th+v.glassH;
   // brodzik
   const sh=new THREE.Shape(g.fp.map(p=>new THREE.Vector2(p[0],p[1])));
-  const tray=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false}),M.ceramic);
-  tray.rotation.x=-Math.PI/2;tray.castShadow=tray.receiveShadow=true;dyn.add(tray);
+  if(th>0.5){const tray=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false}),M.ceramic);
+  tray.rotation.x=-Math.PI/2;tray.castShadow=tray.receiveShadow=true;dyn.add(tray);}
   const c=centroid(g.fp);
-  const drain=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.4,24),v.id==='durasan'?M.grey:M.black);drain.position.set(c[0]+8,th+.2,-(c[1]+8));dyn.add(drain);
+  if(v.linear&&th<=0.5){box(W-v.A+8,W-8,H-9,H-3,0,0.5,M.black,dyn);for(let x=W-v.A+10;x<W-9;x+=3)box(x,x+1.2,H-8,H-4,0.5,0.6,M.grey,dyn);}
+  else{const drain=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.4,24),v.id==='durasan'?M.grey:M.black);drain.position.set(c[0]+8,th+.2,-(c[1]+8));dyn.add(drain);}
   // szkło
   let prev=null;
   g.panels.forEach((p,i)=>{
