@@ -160,6 +160,8 @@ const VARIANTS=[
   note:'Najprostsza i najtańsza z Mexena. Kosztem miejsca przy kolanach na WC.'},
  {id:'exo-r',short:'Exo-R pięciokątna',name:'Mexen Exo-R pięciokątna 90 + Flat pięciokątny slim',shape:'penta',glassH:200,trayH:5,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:879.99+395.99,
   note:'Drzwi uchylne na zewnątrz. Skośny front daje najwięcej miejsca przed WC.'},
+ {id:'exor108',short:'Exo-R 100×80 pięciokątna',name:'Mexen Exo-R pięciokątna 100×80 czarna (812-100-080-70-00) + Flat pięciokątny slim prawy 100×80 (41P108010R-B)',shape:'penta',A:100,B:80,sx:60,sy:40,glassH:200,trayH:5,door:'hinge',doorW:56.6,entry:52.5,entryTxt:'52,5 cm',price:899.99+439.99,
+  note:'Kabina 899,99 zł i brodzik 439,99 zł (mexen.pl, 16.12, −23%). 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Ścięty narożnik ok. 40 × 40 cm (zmierzone z rysunku brodzika), cały skos to jedno skrzydło uchylne ok. 57 cm, wejście 52,5 cm wg producenta. Szkło 6 mm, 200 cm, montaż drzwi na lewo lub prawo. Brodzik 5 cm, odpływ przy narożniku okno/WC. Wersja „prawa” pasuje do tego narożnika – potwierdzić z rysunkiem przed zamówieniem.'},
  {id:'durasan',short:'Durasan Lena/Stella',name:'Durasan Lena (Castorama) / Stella Black (Leroy) – z brodzikiem',shape:'penta',glassH:195,trayH:15,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:798,
   note:'Castorama 798 zł, Leroy 1099 zł, brodzik w zestawie. Brodzik wysoki (15 cm), drzwi uchylne na zewnątrz, syfon raczej nie czarny.'},
  {id:'maxima',short:'Durasan Maxima 90 (wysoki)',name:'Durasan Maxima półokrągła 90 czarna – z wysokim brodzikiem (Castorama)',shape:'quad',glassH:160,trayH:35,door:'slide',entry:50,entryTxt:'ok. 50 cm (nie podano)',price:1298,
@@ -254,11 +256,11 @@ function geom(v,hinge){
               {a:[W-S,H-S],b:[W-S,H-S+e],k:'door'},{a:[W-S,H-S+e],b:[W-S,H],k:'fixed'}];
     g.entry={a:[W-S+e,H-S],b:[W-S,H-S+e],n:[-Math.SQRT1_2,-Math.SQRT1_2]};
   } else if(v.shape==='penta'){
-    const a=30,P1=[W-S,H-a],P2=[W-a,H-S],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),dw=v.doorW,t0=(L-dw)/2;
+    const PA=v.A||S,PB=v.B||S,P1=[W-PA,H-(v.sy!=null?v.sy:30)],P2=[W-(v.sx!=null?v.sx:30),H-PB],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),dw=Math.min(v.doorW,L),t0=(L-dw)/2;
     const lerp=t=>[P1[0]+(P2[0]-P1[0])*t/L,P1[1]+(P2[1]-P1[1])*t/L];
     const Q0=lerp(t0),Q1=lerp(t0+dw);
-    g.fp=[[W,H],[W-S,H],P1,P2,[W,H-S]];
-    g.panels=[{a:[W-S,H],b:P1,k:'fixed'},{a:P1,b:Q0,k:'fixed'},{a:Q0,b:Q1,k:'door'},{a:Q1,b:P2,k:'fixed'},{a:P2,b:[W,H-S],k:'fixed'}];
+    g.fp=[[W,H],[W-PA,H],P1,P2,[W,H-PB]];
+    g.panels=[{a:[W-PA,H],b:P1,k:'fixed'},{a:P1,b:Q0,k:'fixed'},{a:Q0,b:Q1,k:'door'},{a:Q1,b:P2,k:'fixed'},{a:P2,b:[W,H-PB],k:'fixed'}].filter(p=>Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])>0.5);
     const n=[-Math.SQRT1_2,-Math.SQRT1_2];
     const hp=hinge==='okno'?Q0:Q1,fe=hinge==='okno'?Q1:Q0;
     g.entry={a:Q0,b:Q1,n};
