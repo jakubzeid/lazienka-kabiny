@@ -134,6 +134,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 30 cm nad blatem (ok. 112 cm od podłogi), górna ok. 172 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
+      <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 20 cm nad podłogą, góra 180 cm, czyli dokładnie na fudze. Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
@@ -298,7 +299,7 @@ function obstacle(x,y,axis,g,skipShower){
   if(x<VAN.x1&&y>VAN.y0)return 'szafka';
   if(x>202&&y<shY(g.fp,221.5)-1)return 'zabudowa WC';
   if(x>149&&Math.abs(y-axis)<18)return 'WC';
-  if(x>100&&x<150&&y<8)return 'drabinka';
+  if(x>104&&x<160&&y<9)return 'drabinka';
   if(!skipShower&&inPoly(g.fp,x,y))return 'kabina';
   return null;
 }
@@ -394,7 +395,7 @@ function drawPlan(v,g,axis,m){
   s+='<rect x="6" y="'+sy(115.5)+'" width="34" height="48" rx="10" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".4"/><circle cx="23" cy="'+sy(91.5)+'" r="2.2" fill="#222"/>';
   s+='<text class="lbl" x="23" y="'+sy(142)+'" text-anchor="middle">Bonica 40</text><text class="lbl" x="23" y="'+sy(63.6)+'" text-anchor="middle" style="font-size:3.6px">Bonica 60 + Otis</text>';
   // drabinka
-  s+='<rect x="100" y="'+sy(8)+'" width="50" height="8" fill="#222"/><text class="lbl m" x="125" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
+  s+='<rect x="104.5" y="'+sy(8)+'" width="55" height="8" fill="#222"/><text class="lbl m" x="132" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
   // WC
   s+='<rect x="202" y="'+sy(shY(g.fp,221.5)-1)+'" width="20" height="'+(shY(g.fp,221.5)-1)+'" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
   s+='<rect x="149" y="'+sy(axis+18)+'" width="55" height="36" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
@@ -550,8 +551,13 @@ function init3D(){
   ceiling=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({color:0xf7f7f5,side:THREE.DoubleSide,roughness:.9}));
   ceiling.rotation.x=Math.PI/2;ceiling.position.set(W/2,CEIL,-H/2);scene.add(ceiling);
   // drabinka
-  for(const x of [101,148])box(x-1.2,x+1.2,3,6,25,145,M.black);
-  for(let h=30;h<=140;h+=10)box(101,148,4,5.5,h-.8,h+.8,M.black);
+  /* GoodHome płaski 160×55 (CN1600550A): środek kolumny terrazzo x 102–162 → 104,5–159,5; dół 20, góra 180 = fuga; boki 40×30, 33 szczeble Ø19 w grupach 23/5/5 */
+  {const RX0=104.5,RX1=159.5,RZ=20,RY0=5,RY1=8;
+   for(const x of [RX0,RX1-4])box(x,x+4,RY0,RY1,RZ,RZ+160,M.black);
+   const rz=[];for(let i=0;i<23;i++)rz.push(4+i*4);for(let i=0;i<5;i++)rz.push(108+i*4,140+i*4);
+   rz.forEach(z=>box(RX0+4,RX1-4,RY0+.6,RY0+2.5,RZ+z-.95,RZ+z+.95,M.black));
+   for(const x of [RX0+2,RX1-2])box(x-1.2,x+1.2,RY0+.3,RY1-.3,RZ-9,RZ,M.black); /* zawory + trójnik z grzałką */
+   box(RX1-3.5,RX1-.5,1,RY0+.3,RZ-6,RZ-3,M.black);}
   // umywalka – Otis + Bonica
   const cab=new THREE.MeshStandardMaterial({color:CABC.dab,roughness:.6});cabMats.push(cab);
   M.cab=cab;
