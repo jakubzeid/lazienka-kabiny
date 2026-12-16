@@ -152,6 +152,8 @@ const fmt=n=>n==null?'—':n.toLocaleString('pl-PL',{minimumFractionDigits:2,max
 const VARIANTS=[
  {id:'rio-polo',short:'Rio półokrągła',name:'Mexen Rio półokrągła 90 + Flat półokrągły slim',shape:'quad',glassH:190,trayH:5,door:'slide',entry:52,entryTxt:'52 cm',price:679.99+364.49,
   note:'Kabina 679,99 zł i brodzik 364,49 zł (−10% do 15.12). Drzwi przesuwne, szkło 6 mm, 190 cm, czarny syfon w komplecie.'},
+ {id:'rio80',short:'Rio półokrągła 80',name:'Mexen Rio półokrągła 80×80 czarna + brodzik półokrągły 80×80',shape:'quad',S:80,glassH:190,trayH:5,door:'slide',entry:43,entryTxt:'ok. 43 cm (szacunek)',price:null,
+  note:'Do porównania miejsca. Ten sam łuk R55 co w wersji 90, ale boki 80 cm, więc kabina zajmuje o 10 cm mniej w każdą stronę. Wejście producent podaje tylko dla 90 (52 cm); dla 80 przyjąłem ok. 43 cm. Ceny nie wpisałem (czarna 80 półokrągła trudno dostępna – sprawdzić na mexen.pl).'},
  {id:'exos-polo',short:'Exo-S Duo półokr.',name:'Mexen Exo-S Duo półokrągła 90 + Flat półokrągły slim',shape:'quad',glassH:200,trayH:5,door:'slide',entry:50,entryTxt:'ok. 50 cm',price:899.99+364.49,
   note:'Wyższa (200 cm), bardziej „premium” profile. Kształt taki sam jak Rio półokrągła.'},
  {id:'rio-kw',short:'Rio kwadratowa',name:'Mexen Rio kwadratowa 90 + Flat 90×90 slim',shape:'square',glassH:190,trayH:5,door:'slide',entry:37,entryTxt:'narożne, ok. 2×37 cm',price:659.99+377.99,
@@ -233,7 +235,7 @@ const trayH=v=>state.tray==='model'?v.trayH:+state.tray;
 /* ---------- geometria kabin (rzut, cm; y=0 ściana z drzwiami, y=162 ściana z oknem) ---------- */
 function geom(v,hinge){
   const g={fp:[],panels:[],entry:null,leaf:null};
-  const S=90;
+  const S=v.S||90;
   if(v.shape==='quad'){
     const R=55,c=[W-(S-R),H-(S-R)],N=24,P=a=>[c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)];
     g.fp.push([W,H],[W-S,H]);
