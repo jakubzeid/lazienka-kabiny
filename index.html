@@ -132,7 +132,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Płytki: Colore Arte (Tubądzin, wzór kamienia/terrazzo, kupione w Komforcie) i Silver Peak white mat (Cersanit, z Nexterio). Wzór Colore w wizualizacji jest umowny.</li>
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
-      <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
+      <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 30 cm nad blatem (ok. 112 cm od podłogi), górna ok. 172 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
@@ -564,7 +564,14 @@ function init3D(){
   bowl.scale.set(17,1,24);bowl.position.set(23,81.65,-91.5);scene.add(bowl);
   box(21.5,24.5,90,93,81.7,81.9,M.black);
   box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
-  const mir=new THREE.MeshStandardMaterial({color:0xe3ecf0,roughness:.12,metalness:.15});box(0,1.2,66.5,116.5,110,180,M.black);box(1.2,1.6,67.5,115.5,111,179,mir);
+  /* lustro półowalne LED 160×60 bez ramy: od strony drzwi (y=1) prosty bok, łuk R30 od strony okna; 30 cm nad blatem */
+  {const MY0=1,ML=160,MH=60,MR=MH/2,MZ0=81.6+30;
+   const mshape=(g)=>{const s=new THREE.Shape(),y0=MY0-g,y1=MY0+ML-MR,z0=MZ0-g,z1=MZ0+MH+g,r=MR+g;
+     s.moveTo(y0,z0);s.lineTo(y1,z0);s.absarc(y1,MZ0+MR,r,-Math.PI/2,Math.PI/2,false);s.lineTo(y0,z1);s.lineTo(y0,z0);return s;};
+   const mk=(g,mat,x)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(mshape(g),48),mat);m.rotation.y=Math.PI/2;m.position.x=x;scene.add(m);return m;};
+   mk(5,new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}),0.3);
+   mk(2,new THREE.MeshBasicMaterial({color:0xffe6bf,transparent:true,opacity:.6,depthWrite:false}),0.4);
+   mk(0,new THREE.MeshStandardMaterial({color:0xe3ecf0,roughness:.08,metalness:.2}),2.5);}
   // ogrzewanie podłogowe nie jest widoczne :)
   dyn=new THREE.Group();scene.add(dyn);
   window.addEventListener('resize',resize);resize();
