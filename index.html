@@ -133,7 +133,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Nad umywalką jest tylko lustro (przyjąłem 50 × 70 cm). Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy.</li>
+      <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
       <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
@@ -463,10 +464,10 @@ function paintTile(x,px,py,s,k,seed){
       x.beginPath();x.ellipse(cx,cy,rr,rr*(0.5+r()*0.6),r()*3.14,0,6.283);x.fill();}}
   x.strokeStyle='rgba(160,154,146,.9)';x.lineWidth=.75;x.strokeRect(px+.375,py+.375,s-.75,s-.75);
 }
-function tileCanvas(wCm,hCm,o){o=o||{};const zBase=o.zBase||0,kind=o.kind||(z=>z<120?'sky':'white'),seed=o.seed||1,T=60;
+function tileCanvas(wCm,hCm,o){o=o||{};const ox=o.ox?(o.ox%60)-60:0,zBase=o.zBase||0,kind=o.kind||(z=>z<120?'sky':'white'),seed=o.seed||1,T=60;
   const c=document.createElement('canvas');c.width=Math.ceil(wCm*PX);c.height=Math.ceil(hCm*PX);const x=c.getContext('2d');
-  for(let ci=0;ci<Math.ceil(wCm/T);ci++)for(let ri=Math.floor(zBase/T);ri<Math.ceil((zBase+hCm)/T);ri++){
-    const z0=ri*T;paintTile(x,ci*T*PX,(zBase+hCm-(z0+T))*PX,T*PX,kind(z0),seed*977+ci*31+ri*7);}
+  for(let ci=0;ci<Math.ceil((wCm-ox)/T);ci++)for(let ri=Math.floor(zBase/T);ri<Math.ceil((zBase+hCm)/T);ri++){
+    const z0=ri*T;paintTile(x,(ox+ci*T)*PX,(zBase+hCm-(z0+T))*PX,T*PX,kind(z0),seed*977+ci*31+ri*7);}
   return c;}
 function texOf(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
 const V=(x,y,h)=>new THREE.Vector3(x,h,-y);
@@ -518,7 +519,7 @@ function init3D(){
   M.silver=new THREE.MeshStandardMaterial({map:texOf(tileCanvas(60,60,{kind:()=>'white',seed:9})),roughness:.8});
 
   // podłoga
-  const fc=tileCanvas(W,H,{kind:()=>'sky',seed:3});scene.add(quad([0,0],[W,0],0,0,new THREE.MeshStandardMaterial({map:texOf(fc),roughness:.8})));
+  const fc=tileCanvas(W,H,{kind:()=>'sky',seed:3,ox:42});/* fugi podłogi x=42/102/162 (jak kolumna za drabinką), y=60/120 (jak ściana z umywalką) */scene.add(quad([0,0],[W,0],0,0,new THREE.MeshStandardMaterial({map:texOf(fc),roughness:.8})));
   const fl=scene.children[scene.children.length-1];fl.geometry.dispose();
   { const g=new THREE.BufferGeometry();const pts=[V(0,0,0),V(W,0,0),V(W,H,0),V(0,0,0),V(W,H,0),V(0,H,0)];
     g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flatMap(v=>[v.x,v.y,v.z]),3));
