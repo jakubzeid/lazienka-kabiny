@@ -112,7 +112,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <span>Mam Colore Arte (szt.)</span><input type="number" id="haveS" value="50" min="0" style="width:70px">
       <span>Mam Silver Peak (szt.)</span><input type="number" id="haveW" value="45" min="0" style="width:70px">
     </div>
-    <div class="note">Liczę sztuki 60×60 bez zapasu: podłoga (12), ściany, zabudowa Geberitu (4), szpaleta okna (8), wnęka (2). Ścinek poniżej połowy płytki liczę jako pół sztuki. Ilości są wpisane według zamówień z 14.12. Colore Arte to 17,9 m² z Komfortu, czyli 10 op. po 5 szt. (50 szt.). Silver Peak z Nexterio to 13 op. gat. I i 2 op. gat. II po 3 szt. (45 szt.). Dla każdego układu doliczyłbym 2–3 szt. zapasu.</div>
+    <div class="note">Liczę sztuki 60×60 bez zapasu: podłoga (12), ściany, zabudowa Geberitu (4), szpaleta okna (8). Ścinek poniżej połowy płytki liczę jako pół sztuki. Ilości są wpisane według zamówień z 14.12. Colore Arte to 17,9 m² z Komfortu, czyli 10 op. po 5 szt. (50 szt.). Silver Peak z Nexterio to 13 op. gat. I i 2 op. gat. II po 3 szt. (45 szt.). Dla każdego układu doliczyłbym 2–3 szt. zapasu.</div>
   </div>
 
   <div class="card plan" style="margin-top:12px">
@@ -164,7 +164,7 @@ const LAYOUTS=[
 const WALLDEF={door:{p0:[222,0],p1:[0,0],holes:[{u0:134,u1:222,z0:0,z1:205}],seed:11},
  window:{p0:[0,162],p1:[222,162],holes:[{u0:0,u1:94,z0:110,z1:240}],seed:12},
  left:{p0:[0,0],p1:[0,162],holes:[],seed:13},
- right:{p0:[222,162],p1:[222,0],holes:[{u0:7,u1:67,z0:105,z1:135}],seed:14}};
+ right:{p0:[222,162],p1:[222,0],holes:[],seed:14}};
 for(const k in WALLDEF){const d=WALLDEF[k];d.L=Math.hypot(d.p1[0]-d.p0[0],d.p1[1]-d.p0[1]);}
 const curL=()=>LAYOUTS.find(l=>l.id===state.layout);
 function wallRegions(lay,wid,L,g){
@@ -183,7 +183,7 @@ function wallRegions(lay,wid,L,g){
 }
 function leftRevKind(lay,g){if(lay.revL)return lay.revL;const regs=wallRegions(lay,'left',162,g);let k='white';regs.forEach(r=>{if(161>=r.u0&&161<r.u1&&175>=r.z0&&175<r.z1)k=r.k;});return k;}
 function countLayout(lay,g){
-  const cnt={sky:12,white:2};cnt[lay.geb]+=4;cnt[lay.rev]+=5;cnt[leftRevKind(lay,g)]+=3;
+  const cnt={sky:12,white:0};cnt[lay.geb]+=4;cnt[lay.rev]+=5;cnt[leftRevKind(lay,g)]+=3;
   for(const wid in WALLDEF){const d=WALLDEF[wid],regs=wallRegions(lay,wid,d.L,g),cells={};
     for(let u=2.5;u<d.L;u+=5)for(let z=2.5;z<240;z+=5){
       if(d.holes.some(h=>u>h.u0&&u<h.u1&&z>h.z0&&z<h.z1))continue;
@@ -365,9 +365,6 @@ function drawPlan(v,g,axis,m){
   s+='<rect x="149" y="'+sy(axis+18)+'" width="55" height="36" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
   s+='<line x1="140" y1="'+sy(axis)+'" x2="222" y2="'+sy(axis)+'" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="3 2"/>';
   s+='<text class="lbl" x="176" y="'+(sy(axis)+2)+'" text-anchor="middle">WC</text>';
-  // wnęka
-  s+='<rect x="222" y="'+sy(155)+'" width="8" height="60" fill="var(--c-floor)" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="2 1.5"/>';
-  s+='<text class="lbl m" x="236" y="'+sy(125)+'" transform="rotate(90 236 '+sy(125)+')" text-anchor="middle">wnęka</text>';
   // kabina
   s+='<polygon points="'+g.fp.map(P).join(' ')+'" fill="var(--c-shower)"/>';
   g.panels.forEach(p=>{const isDoor=p.k==='door';if(state.open&&isDoor)return;
@@ -507,9 +504,6 @@ function init3D(){
   box(44,50,H+30,H+36,110,240,M.white,wg);
   const gl=box(0,94,H+32,H+33,110,240,M.glass,wg);gl.castShadow=false;
   const sk=quad([-60,H+160],[160,H+160],-40,320,M.sky);wg.add(sk);
-  // wnęka
-  const niche=new THREE.Mesh(new THREE.BoxGeometry(10,30,60),new THREE.MeshStandardMaterial({color:0xf2f1ed,roughness:.8,side:THREE.BackSide}));
-  niche.position.set(W+5,120,-125);walls.right.add(niche);
   box(W-0.5,W,125,140,222,234,M.grey,walls.right);
   // sufit
   ceiling=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({color:0xf7f7f5,side:THREE.DoubleSide,roughness:.9}));
