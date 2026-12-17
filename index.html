@@ -60,8 +60,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
 </head>
 <body>
 <div class="wrap">
-  <div class="chips"><span class="clab">Kabina</span><span id="chips" class="chips" style="margin:0"></span></div>
-  <div class="chips"><span class="clab">Płytki</span><span id="tchips" class="chips" style="margin:0"></span></div>
+  <div class="chips" style="display:none"><span class="clab">Kabina</span><span id="chips" class="chips" style="margin:0"></span></div>
+  <div class="chips" style="display:none"><span class="clab">Płytki</span><span id="tchips" class="chips" style="margin:0"></span></div>
 
   <div class="view" id="view">
     <div class="cams">
@@ -120,7 +120,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
     <div id="plan"></div>
   </div>
 
-  <div class="card" style="margin-top:12px">
+  <div class="card" style="margin-top:12px;display:none">
     <h3>Porównanie wariantów</h3>
     <div class="tablewrap"><table id="cmp"></table></div>
     <div class="note">„WC kolana” to odległość od osi WC do kabiny na wysokości kolan (ok. 50 cm od zabudowy), „WC barki” to ta sama odległość przy zabudowie. Od 40 cm jest wygodnie, poniżej 35 cm ciasno. Kliknij wiersz, żeby wybrać wariant.</div>
@@ -137,7 +137,6 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 50 cm nad podłogą, góra 210 cm (30 cm pod sufitem). Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
-      <li>Wejście 52 cm podaje producent tylko dla Rio półokrągłej. Pozostałe szerokości wejść i wymiary paneli kabin pięciokątnych są przybliżone.</li>
     </ul>
   </div>
 </div>
@@ -151,53 +150,16 @@ const VAN={x1:46.5,y0:61,y1:162};
 const fmt=n=>n==null?'—':n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
 
 const VARIANTS=[
- {id:'rio-polo',short:'Rio półokrągła',name:'Mexen Rio półokrągła 90 + Flat półokrągły slim',shape:'quad',glassH:190,trayH:5,door:'slide',entry:52,entryTxt:'52 cm',price:679.99+364.49,
-  note:'Kabina 679,99 zł i brodzik 364,49 zł (−10% do 15.12). Drzwi przesuwne, szkło 6 mm, 190 cm, czarny syfon w komplecie.'},
- {id:'rio80',short:'Rio półokrągła 80',name:'Mexen Rio półokrągła 80×80 czarna + brodzik półokrągły 80×80',shape:'quad',S:80,glassH:190,trayH:5,door:'slide',entry:43,entryTxt:'ok. 43 cm (szacunek)',price:null,
-  note:'Do porównania miejsca. Ten sam łuk R55 co w wersji 90, ale boki 80 cm, więc kabina zajmuje o 10 cm mniej w każdą stronę. Wejście producent podaje tylko dla 90 (52 cm); dla 80 przyjąłem ok. 43 cm. Ceny nie wpisałem (czarna 80 półokrągła trudno dostępna – sprawdzić na mexen.pl).'},
- {id:'exos-polo',short:'Exo-S Duo półokr.',name:'Mexen Exo-S Duo półokrągła 90 + Flat półokrągły slim',shape:'quad',glassH:200,trayH:5,door:'slide',entry:50,entryTxt:'ok. 50 cm',price:899.99+364.49,
-  note:'Wyższa (200 cm), bardziej „premium” profile. Kształt taki sam jak Rio półokrągła.'},
- {id:'rio-kw',short:'Rio kwadratowa',name:'Mexen Rio kwadratowa 90 + Flat 90×90 slim',shape:'square',glassH:190,trayH:5,door:'slide',entry:37,entryTxt:'narożne, ok. 2×37 cm',price:659.99+377.99,
-  note:'Najprostsza i najtańsza z Mexena. Kosztem miejsca przy kolanach na WC.'},
- {id:'exo-r',short:'Exo-R pięciokątna',name:'Mexen Exo-R pięciokątna 90 + Flat pięciokątny slim',shape:'penta',glassH:200,trayH:5,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:879.99+395.99,
-  note:'Drzwi uchylne na zewnątrz. Skośny front daje najwięcej miejsca przed WC.'},
  {id:'exor108',short:'Exo-R 100×80 pięciokątna',name:'Mexen Exo-R pięciokątna 100×80 czarna (812-100-080-70-00) + Flat pięciokątny slim prawy 100×80 (41P108010R-B)',shape:'penta',A:100,B:80,sx:60,sy:40,glassH:200,trayH:5,door:'hinge',doorW:56.6,entry:52.5,entryTxt:'52,5 cm',price:899.99+439.99,
-  note:'Kabina 899,99 zł i brodzik 439,99 zł (mexen.pl, 16.12, −23%). 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Ścięty narożnik ok. 40 × 40 cm (zmierzone z rysunku brodzika), cały skos to jedno skrzydło uchylne ok. 57 cm, wejście 52,5 cm wg producenta. Szkło 6 mm, 200 cm, montaż drzwi na lewo lub prawo. Brodzik 5 cm, odpływ przy narożniku okno/WC. Wersja „prawa” pasuje do tego narożnika – potwierdzić z rysunkiem przed zamówieniem.'},
- {id:'durasan',short:'Durasan Lena/Stella',name:'Durasan Lena (Castorama) / Stella Black (Leroy) – z brodzikiem',shape:'penta',glassH:195,trayH:15,door:'hinge',doorW:55,entry:55,entryTxt:'ok. 55 cm',price:798,
-  note:'Castorama 798 zł, Leroy 1099 zł, brodzik w zestawie. Brodzik wysoki (15 cm), drzwi uchylne na zewnątrz, syfon raczej nie czarny.'},
- {id:'maxima',short:'Durasan Maxima 90 (wysoki)',name:'Durasan Maxima półokrągła 90 czarna – z wysokim brodzikiem (Castorama)',shape:'quad',glassH:160,trayH:35,door:'slide',entry:50,entryTxt:'ok. 50 cm (nie podano)',price:1298,
-  note:'Komplet z Castoramy za 1298 zł: kabina półokrągła 90 × 90 z wysokim brodzikiem (35 cm) z siedziskiem. Drzwi podwójne przesuwne, szkło hartowane 5 mm, przezroczyste, profile czarne. Łączna wysokość 195 cm, więc szkło nad brodzikiem ma ok. 160 cm. Producent nie podaje promienia ani szerokości wejścia, więc przyjąłem R55 i ok. 50 cm. Wejście wymaga przekroczenia progu 35 cm.'},
- {id:'zes',short:'ZES 100×80 + Flat slim',name:'ZES KZ12B BL 100×80 czarna + brodzik Flat slim 100×80',shape:'rectc',A:100,B:80,glassH:190,trayH:5,door:'fold2',fold2:true,entry:40,entryTxt:'narożne, oba boki prawie w całości',price:null,
-  note:'Kabina prostokątna 100 × 80 cm: 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Narożnik bez słupka, na obu bokach drzwi składane (po 2 skrzydła) zawieszone przy ścianach. Po złożeniu otwiera się prawie cały narożnik. Przyjąłem składanie do środka kabiny; przy składaniu na zewnątrz skrzydło od strony WC zahaczałoby o miskę. Stoi na brodziku slim 100 × 80 (5 cm, np. Mexen Flat z czarnym syfonem), więc nie wymaga odpływu w wylewce. Ceny kabiny, wysokości szkła i szerokości wejścia nie udało się odczytać z Allegro (blokada), więc są to wartości przybliżone.'},
- {id:'lima',short:'Lima Duo 90×80 + Flat slim',name:'Mexen Lima Duo 90×80 czarna, składana + Flat prostokątny slim 90×80 (40108090B)',shape:'rectc',A:90,B:80,glassH:190,trayH:5,door:'fold2',fold2:true,entry:40,entryTxt:'narożne, oba boki prawie w całości',price:1299.99+404.99,
-  note:'Opcja z koszyka mexen.pl: kabina Lima Duo 90 × 80 (1299,99 zł) i brodzik Flat slim 90 × 80 z czarnym syfonem (404,99 zł). Ustawiona 90 cm wzdłuż ściany z oknem i 80 cm wzdłuż ściany z WC, tak jak ZES. Po obróceniu (90 wzdłuż WC) przy toalecie zostaje 72 cm, jak przy kabinie 90 × 90. Narożnik bez słupka, na obu bokach drzwi składane do środka. Wysokość szkła przyjęta jako 190 cm.'},
- {id:'rea',short:'Rea 80×100 (stary plan)',name:'Rea Rapid Fold 80 + ścianka 100 (poprzedni plan)',shape:'rect',glassH:195,trayH:5,door:'fold',entry:65,entryTxt:'ok. 65 cm',price:null,
-  note:'Dla porównania: prostokąt 100 × 80 z drzwiami składanymi od strony umywalki.'}
+  note:'Kabina 899,99 zł i brodzik 439,99 zł (mexen.pl, 16.12, −23%). 100 cm wzdłuż ściany z oknem, 80 cm wzdłuż ściany z WC. Ścięty narożnik ok. 40 × 40 cm (zmierzone z rysunku brodzika), cały skos to jedno skrzydło uchylne ok. 57 cm, wejście 52,5 cm wg producenta. Szkło 6 mm, 200 cm, montaż drzwi na lewo lub prawo. Brodzik 5 cm, odpływ przy narożniku okno/WC. Wersja „prawa” pasuje do tego narożnika – potwierdzić z rysunkiem przed zamówieniem.'}
 ];
 
-const state={v:'zes',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:38,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
+const state={v:'exor108',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:38,cab:'kaszmir',person:false,layout:'w2',wcCab:true};
 
 const LAYOUTS=[
  {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
   walls:{window:'white',door:{cols:[[0,60,'white'],[60,120,'sky'],[120,222,'white']]},left:{cols:[[0,60,'white'],[60,162,'sky']]},right:'white'},shower:'sky',
-  desc:'Kabina w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Ściana z oknem biała razem z parapetem i prawą szpaletą. Na ścianie z umywalką pierwsza kolumna od drzwi jest biała, a dwie kolejne (za umywalką i lustrem) w terrazzo do sufitu. Całe okno, łącznie z lewą szpaletą, jest białe. Na ścianie z drzwiami i grzejnikiem druga kolumna od zabudowy Geberitu jest w terrazzo do sufitu (za drabinką), a reszta jest biała. Zabudowa WC i ściana za nią białe.'},
- {id:'twoj',short:'Wariant 1',name:'Wariant 1',mode:'custom',geb:'white',rev:'sky',
-  walls:{window:'sky',door:'sky',left:{cols:[[0,60,'sky'],[60,162,'white']]},right:'sky'},shower:'white',
-  desc:'Kabina biała do sufitu, a zabudowa Geberitu biała. Nad zabudową terrazzo, ale przy włączonej szafce nad WC prawie jej nie widać (przełącznik w ustawieniach). Ściana z oknem w terrazzo razem ze szpaletą, poza częścią w kabinie. Na ścianie z umywalką pierwsza kolumna od drzwi jest w terrazzo do sufitu, a dwie kolejne (za umywalką) są białe. Ściana z drzwiami i grzejnikiem cała w terrazzo.'},
- {id:'pol',short:'Pół na pół',name:'Klasyczny pół na pół (120 cm)',split:120,geb:'sky',rev:'white',
-  desc:'Obecny plan: terrazzo na podłodze i dwa rzędy na ścianach, wyżej biel. Uwaga: parapet jest na 110 cm, a podział na 120, więc po bokach okna zostaje ok. 10-centymetrowy pasek terrazzo. Można to wyrównać, układając dolne rzędy z docinką albo przesuwając podział.'},
- {id:'cokol',short:'Niski cokół 60',name:'Niski cokół – jeden rząd terrazzo',split:60,geb:'white',rev:'white',
-  desc:'Jeden rząd terrazzo jak szeroka listwa, nad nim cała biel (zabudowa WC też biała). Najjaśniejsza wersja, łazienka optycznie wyższa i większa. Terrazzo „wychodzi” z podłogi na ściany.'},
- {id:'wysoki',short:'Wysoki pas 180',name:'Odwrócone proporcje – terrazzo do 180 cm',split:180,geb:'sky',rev:'white',
-  desc:'Trzy rzędy terrazzo, biały tylko pas pod sufitem. Przytulniej i bardziej „hotelowo”. Linia 180 cm przecina okno w połowie wysokości, co może wyglądać ciekawie albo przypadkowo. Zużywa najwięcej Colore.'},
- {id:'mokra',short:'Terrazzo w kabinie',name:'Strefa mokra – terrazzo w kabinie do sufitu',mode:'shower',geb:'sky',rev:'white',
-  desc:'Ściany kabiny w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Reszta ścian biała, podłoga i zabudowa WC w terrazzo. Prysznic wygląda jak osobny „blok”, a reszta zostaje jasna. Biała wnęka wyraźnie odcina się od terrazzo.'},
- {id:'okno',short:'Ściana z oknem',name:'Ściana z oknem w całości w terrazzo',mode:'wall',wall:'window',geb:'white',rev:'sky',
-  desc:'Cała ściana z oknem razem ze szpaletą w terrazzo, okno wygląda jak wycięte w bryle. Ta ściana obejmuje też tył kabiny, a pozostałe są białe. To pierwsza ściana, którą widzisz od drzwi, więc daje mocny efekt przy małym zużyciu.'},
- {id:'akcent',short:'Ściana prysznic + WC',name:'Ściana akcentowa: prysznic + WC',mode:'wall',wall:'right',geb:'sky',rev:'white',
-  desc:'Cała prawa ściana (kabina, wnęka, zabudowa Geberitu) w terrazzo do sufitu, pozostałe białe. Spina prysznic i WC w jedną strefę, a biała wnęka i szafka nad WC dobrze się na niej odcinają.'},
- {id:'total',short:'Terrazzo wszędzie',name:'Monolit – terrazzo na wszystkim',mode:'all',geb:'sky',rev:'white',
-  desc:'Podłoga i wszystkie ściany do sufitu w terrazzo, biała tylko wnęka i szpaleta. Bardzo spójnie i odważnie, ale przy wzorzystej płytce w 3,6 m² może być „gęsto”. Wymaga dokupienia Colore.'}
+  desc:'Kabina w terrazzo od podłogi do sufitu, dokładnie do krawędzi szkła. Ściana z oknem biała razem z parapetem i prawą szpaletą. Na ścianie z umywalką pierwsza kolumna od drzwi jest biała, a dwie kolejne (za umywalką i lustrem) w terrazzo do sufitu. Całe okno, łącznie z lewą szpaletą, jest białe. Na ścianie z drzwiami i grzejnikiem druga kolumna od zabudowy Geberitu jest w terrazzo do sufitu (za drabinką), a reszta jest biała. Zabudowa WC i ściana za nią białe.'}
 ];
 const WALLDEF={door:{p0:[222,0],p1:[0,0],holes:[{u0:134,u1:222,z0:0,z1:205}],seed:11},
  window:{p0:[0,162],p1:[222,162],holes:[{u0:0,u1:94,z0:110,z1:240}],seed:12},
@@ -394,6 +356,8 @@ function drawPlan(v,g,axis,m){
   s+='<rect x="0" y="'+sy(162)+'" width="46.5" height="101" fill="none" stroke="var(--c-fg)" stroke-width=".6"/>';
   s+='<rect x="6" y="'+sy(115.5)+'" width="34" height="48" rx="10" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".4"/><circle cx="23" cy="'+sy(91.5)+'" r="2.2" fill="#222"/>';
   s+='<text class="lbl" x="23" y="'+sy(142)+'" text-anchor="middle">Bonica 40</text><text class="lbl" x="23" y="'+sy(63.6)+'" text-anchor="middle" style="font-size:3.6px">Bonica 60 + Otis</text>';
+  // lustro
+  s+='<rect x="0" y="'+sy(161)+'" width="2.5" height="160" fill="#cfe0e8" stroke="var(--c-fg)" stroke-width=".3"/>';
   // drabinka
   s+='<rect x="104.5" y="'+sy(8)+'" width="55" height="8" fill="#222"/><text class="lbl m" x="132" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
   // WC
