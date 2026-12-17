@@ -133,7 +133,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 45 cm nad blatem (ok. 127 cm od podłogi), górna ok. 187 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
+      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 52 cm.</li>
+      <li>Miska WC: Lavita Sinto Grande 2.0, wisząca, bez kołnierza, z deską wolnoopadającą (Allegro, ok. 509 zł). Wymiary 52 × 36,5 cm, wysokość ceramiki 38,5 cm. Górna krawędź ok. 41 cm nad podłogą, deska ok. 43 cm (ustawia się na stelażu Geberit).</li>
       <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 50 cm nad podłogą, góra 210 cm (30 cm pod sufitem). Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
       <li>Prysznic: kolumna prysznicowa na ścianie z Geberitem, oś 40 cm od narożnika z oknem (bateria ok. 105–112 cm, deszczownica ok. 200 cm). W narożniku okno/WC dwie trójkątne półki z płytek (ramiona ok. 25 cm) na 120 cm (fuga) i 150 cm. Nad kolumną, pod sufitem (ok. 222–234 cm), kratka/wentylator; prąd doprowadzony z wyłącznika światła.</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
@@ -365,7 +366,7 @@ function drawPlan(v,g,axis,m){
   s+='<rect x="104.5" y="'+sy(8)+'" width="55" height="8" fill="#222"/><text class="lbl m" x="132" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
   // WC
   s+='<rect x="202" y="'+sy(shY(g.fp,221.5)-1)+'" width="20" height="'+(shY(g.fp,221.5)-1)+'" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
-  s+='<rect x="149" y="'+sy(axis+18)+'" width="55" height="36" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
+  s+='<rect x="150" y="'+sy(axis+18.25)+'" width="52" height="36.5" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
   s+='<line x1="140" y1="'+sy(axis)+'" x2="222" y2="'+sy(axis)+'" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="3 2"/>';
   s+='<text class="lbl" x="176" y="'+(sy(axis)+2)+'" text-anchor="middle">WC</text>';
   // kabina
@@ -607,9 +608,11 @@ function build3D(v,g,axis){
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
   if(state.wcCab){box(200,222,axis-30,axis+30,140,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,140.5,239.5,M.cab,dyn);
   box(198.5,199.4,axis-2,axis+2,145,165,M.black,dyn);}
-  const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,14,40),M.ceramic);bw.scale.set(26,1,18);bw.position.set(176,35,-axis);bw.castShadow=true;dyn.add(bw);
-  const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2,40),M.white);seat.scale.set(26.5,1,18.2);seat.position.set(176,43,-axis);seat.castShadow=true;dyn.add(seat);
-  box(190,202,axis-15,axis+15,28,44,M.ceramic,dyn);
+  /* miska Lavita Sinto Grande 2.0 bez kołnierza: 52 × 36,5 × 38,5 cm, górna krawędź ceramiki 41 cm (deska ~43) */
+  const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.78,17,40),M.ceramic);bw.scale.set(26,1,18.25);bw.position.set(176,32.5,-axis);bw.castShadow=true;dyn.add(bw);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,21.5,32),M.ceramic);trunk.scale.set(14,1,13);trunk.position.set(189,13.25,-axis);trunk.castShadow=true;dyn.add(trunk);
+  const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2,40),M.white);seat.scale.set(26,1,18.25);seat.position.set(176,42,-axis);seat.castShadow=true;dyn.add(seat);
+  box(192,202,axis-15,axis+15,2.5,41,M.ceramic,dyn);
   // postać
   if(state.person!=='off'){const P=personPos(g),c=P.c;const pg=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc8a48a,roughness:.7});
     const legs=new THREE.Mesh(new THREE.CylinderGeometry(13,10,88,24),skin);legs.position.y=44;legs.scale.z=.7;pg.add(legs);
