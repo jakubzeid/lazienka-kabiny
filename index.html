@@ -132,7 +132,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Płytki: Colore Arte (Tubądzin, wzór kamienia/terrazzo, kupione w Komforcie) i Silver Peak white mat (Cersanit, z Nexterio). Wzór Colore w wizualizacji jest umowny.</li>
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
-      <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 30 cm nad blatem (ok. 112 cm od podłogi), górna ok. 172 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
+      <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 45 cm nad blatem (ok. 127 cm od podłogi), górna ok. 187 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 50 cm nad podłogą, góra 210 cm (30 cm pod sufitem). Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
       <li>Prysznic: kolumna prysznicowa na ścianie z Geberitem, oś 40 cm od narożnika z oknem (bateria ok. 105–112 cm, deszczownica ok. 200 cm). W narożniku okno/WC dwie trójkątne półki z płytek (ramiona ok. 25 cm) na 120 cm (fuga) i 150 cm. Nad kolumną, pod sufitem (ok. 222–234 cm), kratka/wentylator; prąd doprowadzony z wyłącznika światła.</li>
@@ -531,8 +531,8 @@ function init3D(){
   bowl.scale.set(17,1,24);bowl.position.set(23,81.65,-91.5);scene.add(bowl);
   box(21.5,24.5,90,93,81.7,81.9,M.black);
   box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
-  /* lustro półowalne LED 160×60 bez ramy: od strony drzwi (y=1) prosty bok, łuk R30 od strony okna; 30 cm nad blatem */
-  {const MY0=1,ML=160,MH=60,MR=MH/2,MZ0=81.6+30;
+  /* lustro półowalne LED 160×60 bez ramy: od strony drzwi (y=1) prosty bok, łuk R30 od strony okna; 45 cm nad blatem */
+  {const MY0=1,ML=160,MH=60,MR=MH/2,MZ0=81.6+45;
    const mshape=(g)=>{const s=new THREE.Shape(),y0=MY0-g,y1=MY0+ML-MR,z0=MZ0-g,z1=MZ0+MH+g,r=MR+g;
      s.moveTo(y0,z0);s.lineTo(y1,z0);s.absarc(y1,MZ0+MR,r,-Math.PI/2,Math.PI/2,false);s.lineTo(y0,z1);s.lineTo(y0,z0);return s;};
    const mk=(g,mat,x)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(mshape(g),48),mat);m.rotation.y=Math.PI/2;m.position.x=x;scene.add(m);return m;};
