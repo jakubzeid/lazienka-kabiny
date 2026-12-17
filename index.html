@@ -135,6 +135,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 30 cm nad blatem (ok. 112 cm od podłogi), górna ok. 172 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
       <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 53 cm.</li>
       <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 50 cm nad podłogą, góra 210 cm (30 cm pod sufitem). Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
+      <li>Prysznic: kolumna prysznicowa na ścianie z Geberitem, oś 40 cm od narożnika z oknem (bateria ok. 105–112 cm, deszczownica ok. 200 cm). W narożniku okno/WC dwie trójkątne półki z płytek (ramiona ok. 25 cm) na 120 cm (fuga) i 150 cm. Nad kolumną, pod sufitem (ok. 222–234 cm), kratka/wentylator; prąd doprowadzony z wyłącznika światła.</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
     </ul>
@@ -536,6 +537,14 @@ function init3D(){
    mk(5,new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}),0.3);
    mk(2,new THREE.MeshBasicMaterial({color:0xffe6bf,transparent:true,opacity:.6,depthWrite:false}),0.4);
    mk(0,new THREE.MeshStandardMaterial({color:0xe3ecf0,roughness:.08,metalness:.2}),2.5);}
+  /* półki narożne z płytek (terrazzo) w narożniku okno/WC: ramiona 25 cm, na 120 (fuga) i 150 */
+  {const sm=new THREE.MeshStandardMaterial({color:0xeadfcd,roughness:.7});
+   for(const z of [120,150]){const sh=new THREE.Shape([new THREE.Vector2(W,H),new THREE.Vector2(W-25,H),new THREE.Vector2(W,H-25)]);
+     const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:2,bevelEnabled:false}),sm);m.rotation.x=-Math.PI/2;m.position.y=z-2;m.castShadow=true;scene.add(m);}}
+  /* kolumna prysznicowa na ścianie WC, oś 40 cm od narożnika z oknem (y=122) */
+  {const CY=H-40;box(213,W,CY-15,CY+15,103,112,M.black);box(217.5,220,CY-1.2,CY+1.2,112,205,M.black);box(184,220,CY-1.2,CY+1.2,203,205.5,M.black);
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(12.5,12.5,1,40),M.black);hd.position.set(184,202.5,-CY);scene.add(hd);
+   box(212,215,CY-17,CY-14,112,135,M.black);}
   // ogrzewanie podłogowe nie jest widoczne :)
   dyn=new THREE.Group();scene.add(dyn);
   window.addEventListener('resize',resize);resize();
