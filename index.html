@@ -63,6 +63,10 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
   <div class="chips" style="display:none"><span class="clab">Kabina</span><span id="chips" class="chips" style="margin:0"></span></div>
   <div class="chips" style="display:none"><span class="clab">Płytki</span><span id="tchips" class="chips" style="margin:0"></span></div>
 
+  <div class="chips" id="mirChips"><span class="clab">Lustro</span>
+    <button class="chip" data-mir="half"><b>Półowalne LED 160 × 60</b><small>bez ramy, ok. 200 zł</small></button>
+    <button class="chip" data-mir="rea"><b>REA koło asymetryczne 81 × 90</b><small>LED, dotykowe, 299 zł</small></button>
+  </div>
   <div class="view" id="view">
     <div class="cams">
       <button data-cam="iso">3D</button>
@@ -91,8 +95,8 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
           <input type="range" id="wcAxis" min="30" max="55" step="1" value="38"><div class="note" id="wcAxisTxt" style="margin:0"></div></div>
         <span>Kolor szafek</span>
         <select id="cab"><option value="dab">dąb jasny</option><option value="kaszmir" selected>kaszmir</option><option value="bialy">biały</option><option value="grafit">grafit</option></select>
-        <span>Bonica nad WC</span>
-        <label class="inl"><input type="checkbox" id="wcCab" checked> pokaż (do sufitu)</label>
+        <span>Szafki nad WC</span>
+        <select id="wcCab"><option value="m76">MODUO 56 + 20 otwarta (76 cm)</option><option value="m74">skręcone na wspólnym boku (74 cm)</option><option value="off">nie pokazuj</option></select>
         <span>Postać 180 cm</span>
         <select id="person"><option value="off">nie pokazuj</option><option value="cab">w kabinie</option><option value="vanity">przed umywalką</option></select>
       </div>
@@ -133,8 +137,9 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 45 cm nad blatem (ok. 127 cm od podłogi), górna ok. 187 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
-      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wisi Bonica 60 kaszmir (S1050-015), ok. 100 cm wysokości. Miska WC wystaje 52 cm.</li>
-      <li>Miska WC: Lavita Sinto Grande 2.0, wisząca, bez kołnierza, z deską wolnoopadającą (Allegro, ok. 509 zł). Wymiary 52 × 36,5 cm, wysokość ceramiki 38,5 cm. Górna krawędź ok. 41 cm nad podłogą, deska ok. 43 cm (ustawia się na stelażu Geberit).</li>
+      <li>Zabudowa Geberitu ma 20 cm głębokości i 120 cm wysokości. Biegnie na całą szerokość od ściany z grzejnikiem do brodzika, z osią WC na środku. Front: pełne płytki od strony kabiny, w jednej linii z fugami na ścianie nad zabudową, a docinka chowa się w narożniku przy ścianie z grzejnikiem. W pionie dwa pełne rzędy. Górna płaszczyzna zabudowy (120 cm) służy jako półka. Nad nią, od 140 cm do sufitu, wiszą szafki Cersanit MODUO kaszmir mat do stelaża (Nexterio, zam. GR-100971-2026): MODUO 56 z drzwiami (S1026-053, 56 × 22,2 × 100 cm) przy ścianie z drzwiami i MODUO 20 otwarta (S1026-052) od strony kabiny. Razem 76 cm, a po skręceniu na wspólnym boku ok. 74 cm. Do szkła kabiny zostaje ok. 5 cm (7 cm przy 74). Miska WC wystaje 53 cm.</li>
+      <li>Miska WC: Cersanit Mito Koral Pro Oval (S4043-001), wisząca, bez kołnierza, z deską duroplastową wolnoopadającą (Nexterio, 362,15 zł) i matą wygłuszającą Lavita. Wymiary 53 × 36 cm, wysokość ceramiki 34,5 cm. Górna krawędź ok. 40 cm nad podłogą, deska ok. 41,5 cm (ustawia się na stelażu Geberit).</li>
+      <li>Lustro do wyboru przyciskiem nad widokiem. Wariant 1: półowalne LED 160 × 60. Wariant 2: REA LED dotykowe, asymetryczne koło 81 × 90 cm (Allegro, 299 zł), środek nad misą umywalki, dół 25 cm nad blatem (ok. 107 cm od podłogi), góra ok. 197 cm, prosty bok od strony drzwi.</li>
       <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 50 cm nad podłogą, góra 210 cm (30 cm pod sufitem). Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
       <li>Prysznic: kolumna prysznicowa na ścianie z Geberitem, oś 40 cm od narożnika z oknem (bateria ok. 105–112 cm, deszczownica ok. 200 cm). W narożniku okno/WC dwie trójkątne półki z płytek (ramiona ok. 25 cm) na 120 cm (fuga) i 150 cm. Nad kolumną, pod sufitem (ok. 222–234 cm), kratka/wentylator; prąd doprowadzony z wyłącznika światła.</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
@@ -158,7 +163,8 @@ const VARIANTS=[
 
 /* postać: w kabinie (środek brodzika) albo przed umywalką (twarzą do misy Otis, y=91.5) */
 const personPos=g=>state.person==='vanity'?{c:[70,91.5],n:[-1,0]}:{c:centroid(g.fp),n:g.entry.n};
-const state={v:'exor108',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:38,cab:'kaszmir',person:'off',layout:'w2',wcCab:true};
+const MIRG={};
+const state={v:'exor108',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:38,cab:'kaszmir',person:'off',layout:'w2',wcCab:'m76',mir:'half'};
 
 const LAYOUTS=[
  {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
@@ -303,7 +309,8 @@ $('hinge').onchange=e=>{state.hinge=e.target.value;update();};
 $('wcAuto').onchange=e=>{state.wcAuto=e.target.checked;update();};
 $('wcAxis').oninput=e=>{state.wcAxis=+e.target.value;state.wcAuto=false;$('wcAuto').checked=false;update();};
 $('cab').onchange=e=>{state.cab=e.target.value;update();};
-$('wcCab').onchange=e=>{state.wcCab=e.target.checked;update();};
+$('wcCab').onchange=e=>{state.wcCab=e.target.value;update();};
+document.querySelectorAll('[data-mir]').forEach(b=>b.onclick=()=>{state.mir=b.dataset.mir;update();});
 $('person').onchange=e=>{state.person=e.target.value;update();};
 $('haveS').oninput=$('haveW').oninput=()=>update();
 LAYOUTS.forEach(l=>{const b=document.createElement('button');b.className='chip';b.dataset.id=l.id;b.innerHTML='<b>'+l.short+'</b>';b.onclick=()=>{state.layout=l.id;update();};$('tchips').appendChild(b);});
@@ -361,12 +368,14 @@ function drawPlan(v,g,axis,m){
   s+='<rect x="6" y="'+sy(115.5)+'" width="34" height="48" rx="10" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".4"/><circle cx="23" cy="'+sy(91.5)+'" r="2.2" fill="#222"/>';
   s+='<text class="lbl" x="23" y="'+sy(142)+'" text-anchor="middle">Bonica 40</text><text class="lbl" x="23" y="'+sy(63.6)+'" text-anchor="middle" style="font-size:3.6px">Bonica 60 + Otis</text>';
   // lustro
-  s+='<rect x="0" y="'+sy(161)+'" width="2.5" height="160" fill="#cfe0e8" stroke="var(--c-fg)" stroke-width=".3"/>';
+  if(state.mir==='rea')s+='<rect x="0" y="'+sy(136.5)+'" width="2.5" height="81" fill="#cfe0e8" stroke="var(--c-fg)" stroke-width=".3"/>';
+  else s+='<rect x="0" y="'+sy(161)+'" width="2.5" height="160" fill="#cfe0e8" stroke="var(--c-fg)" stroke-width=".3"/>';
   // drabinka
   s+='<rect x="104.5" y="'+sy(8)+'" width="55" height="8" fill="#222"/><text class="lbl m" x="132" y="'+sy(12)+'" text-anchor="middle">drabinka</text>';
   // WC
   s+='<rect x="202" y="'+sy(shY(g.fp,221.5)-1)+'" width="20" height="'+(shY(g.fp,221.5)-1)+'" fill="var(--c-furn)" stroke="var(--c-fg)" stroke-width=".4"/>';
-  s+='<rect x="150" y="'+sy(axis+18.25)+'" width="52" height="36.5" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
+  s+='<rect x="149" y="'+sy(axis+18)+'" width="53" height="36" rx="17" fill="var(--c-card)" stroke="var(--c-fg)" stroke-width=".5"/>';
+  if(state.wcCab!=='off'){const w=state.wcCab==='m74'?74:76;s+='<rect x="199.8" y="'+sy(w)+'" width="22.2" height="'+w+'" fill="none" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="2 1.5"/><line x1="199.8" y1="'+sy(56)+'" x2="222" y2="'+sy(56)+'" stroke="var(--c-fg)" stroke-width=".3" stroke-dasharray="2 1.5"/>';}
   s+='<line x1="140" y1="'+sy(axis)+'" x2="222" y2="'+sy(axis)+'" stroke="var(--c-fg)" stroke-width=".4" stroke-dasharray="3 2"/>';
   s+='<text class="lbl" x="176" y="'+(sy(axis)+2)+'" text-anchor="middle">WC</text>';
   // kabina
@@ -533,10 +542,19 @@ function init3D(){
   box(21.5,24.5,90,93,81.7,81.9,M.black);
   box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
   /* lustro półowalne LED 160×60 bez ramy: od strony drzwi (y=1) prosty bok, łuk R30 od strony okna; 45 cm nad blatem */
+  MIRG.half=new THREE.Group();MIRG.rea=new THREE.Group();scene.add(MIRG.half,MIRG.rea);
   {const MY0=1,ML=160,MH=60,MR=MH/2,MZ0=81.6+45;
    const mshape=(g)=>{const s=new THREE.Shape(),y0=MY0-g,y1=MY0+ML-MR,z0=MZ0-g,z1=MZ0+MH+g,r=MR+g;
      s.moveTo(y0,z0);s.lineTo(y1,z0);s.absarc(y1,MZ0+MR,r,-Math.PI/2,Math.PI/2,false);s.lineTo(y0,z1);s.lineTo(y0,z0);return s;};
-   const mk=(g,mat,x)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(mshape(g),48),mat);m.rotation.y=Math.PI/2;m.position.x=x;scene.add(m);return m;};
+   const mk=(g,mat,x)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(mshape(g),48),mat);m.rotation.y=Math.PI/2;m.position.x=x;MIRG.half.add(m);return m;};
+   mk(5,new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}),0.3);
+   mk(2,new THREE.MeshBasicMaterial({color:0xffe6bf,transparent:true,opacity:.6,depthWrite:false}),0.4);
+   mk(0,new THREE.MeshStandardMaterial({color:0xe3ecf0,roughness:.08,metalness:.2}),2.5);}
+  /* REA 81×90: koło R45 ścięte prosto od strony drzwi (9 cm), środek nad misą (y=91,5), dół 25 cm nad blatem, podświetlenie wzdłuż łuku */
+  {const CY=91.5,R=45,CUT=36,CZ=81.6+25+R;
+   const rshape=g=>{const s=new THREE.Shape(),r=R+g,c=CUT+g,a=Math.acos(-c/r);
+     s.moveTo(CY+r*Math.cos(a),CZ+r*Math.sin(a));s.absarc(CY,CZ,r,a,-a,true);s.lineTo(CY+r*Math.cos(a),CZ+r*Math.sin(a));return s;};
+   const mk=(g,mat,x)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(rshape(g),64),mat);m.rotation.y=Math.PI/2;m.position.x=x;MIRG.rea.add(m);return m;};
    mk(5,new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}),0.3);
    mk(2,new THREE.MeshBasicMaterial({color:0xffe6bf,transparent:true,opacity:.6,depthWrite:false}),0.4);
    mk(0,new THREE.MeshStandardMaterial({color:0xe3ecf0,roughness:.08,metalness:.2}),2.5);}
@@ -606,13 +624,20 @@ function build3D(v,g,axis){
    for(let u=-1;u<yb;u+=60)for(let z=0;z<120;z+=60)paintTile(cx,u*PX,(120-z-60)*PX,60*PX,curL().geb,Math.round(u)*7+z+3);
    if(M.lastFront)M.lastFront.dispose();M.lastFront=texOf(c);dyn.add(quad([201.9,yb],[201.9,0],0,120,new THREE.MeshStandardMaterial({map:M.lastFront,roughness:.8})));}
   box(201.4,202,axis-12,axis+12,98,113,M.black,dyn);
-  if(state.wcCab){box(200,222,axis-30,axis+30,140,240,M.cab,dyn);box(199.4,200,axis-29.5,axis+29.5,140.5,239.5,M.cab,dyn);
-  box(198.5,199.4,axis-2,axis+2,145,165,M.black,dyn);}
-  /* miska Lavita Sinto Grande 2.0 bez kołnierza: 52 × 36,5 × 38,5 cm, górna krawędź ceramiki 41 cm (deska ~43) */
-  const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.78,17,40),M.ceramic);bw.scale.set(26,1,18.25);bw.position.set(176,32.5,-axis);bw.castShadow=true;dyn.add(bw);
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,21.5,32),M.ceramic);trunk.scale.set(14,1,13);trunk.position.set(189,13.25,-axis);trunk.castShadow=true;dyn.add(trunk);
-  const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2,40),M.white);seat.scale.set(26,1,18.25);seat.position.set(176,42,-axis);seat.castShadow=true;dyn.add(seat);
-  box(192,202,axis-15,axis+15,2.5,41,M.ceramic,dyn);
+  /* Cersanit MODUO górne do stelaża: 56 z drzwiami (S1026-053) przy ścianie z drzwiami + 20 otwarta (S1026-052) od strony kabiny; 22,2 × 100 cm, 140–240 */
+  if(state.wcCab!=='off'){const x0=W-22.2,Z0=140,Z1=240,T=1.8,ya=56,yb=state.wcCab==='m74'?74:76;
+   box(x0+0.6,W,0,ya,Z0,Z1,M.cab,dyn);box(x0,x0+0.6,0.2,ya-0.2,Z0+0.2,Z1-0.2,M.cab,dyn);
+   box(x0-0.4,x0,ya-4,ya-2.8,Z0+3,Z0+23,M.black,dyn);
+   if(state.wcCab==='m76')box(x0,W,ya,ya+T,Z0,Z1,M.cab,dyn);
+   box(x0,W,yb-T,yb,Z0,Z1,M.cab,dyn);box(W-0.8,W,ya,yb,Z0,Z1,M.cab,dyn);
+   for(const z of [Z0,Z0+32.7,Z0+65.4,Z1-T])box(x0,W,ya,yb,z,z+T,M.cab,dyn);}
+  /* miska Cersanit Mito Koral Pro Oval (S4043-001): 53 × 36 × 34,5 cm, górna krawędź ceramiki 40 cm (deska ~41,5) */
+  const bw=new THREE.Mesh(new THREE.CylinderGeometry(1,0.78,16,40),M.ceramic);bw.scale.set(26.5,1,18);bw.position.set(175.5,32,-axis);bw.castShadow=true;dyn.add(bw);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1,0.8,18.5,32),M.ceramic);trunk.scale.set(14,1,13);trunk.position.set(189,14.75,-axis);trunk.castShadow=true;dyn.add(trunk);
+  const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.6,40),M.white);seat.scale.set(26.5,1,18);seat.position.set(175.5,40.8,-axis);seat.castShadow=true;dyn.add(seat);
+  box(192,202,axis-15,axis+15,5.5,40,M.ceramic,dyn);
+  MIRG.half.visible=state.mir==='half';MIRG.rea.visible=state.mir==='rea';
+  document.querySelectorAll('[data-mir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mir===state.mir));
   // postać
   if(state.person!=='off'){const P=personPos(g),c=P.c;const pg=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc8a48a,roughness:.7});
     const legs=new THREE.Mesh(new THREE.CylinderGeometry(13,10,88,24),skin);legs.position.y=44;legs.scale.z=.7;pg.add(legs);
