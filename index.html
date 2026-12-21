@@ -133,7 +133,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
   <div class="card" style="margin-top:12px">
     <h3>Założenia (do sprawdzenia na miejscu)</h3>
     <ul class="ass">
-      <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Płytki: Colore Arte (Tubądzin, wzór kamienia/terrazzo, kupione w Komforcie) i Silver Peak white mat (Cersanit, z Nexterio). Wzór Colore w wizualizacji jest umowny.</li>
+      <li>Pomieszczenie ma 222 × 162 cm, sufit podwieszany na 240 cm. Płytki: Colore Arte (Tubądzin, wzór kamienia/terrazzo, kupione w Komforcie) i Silver Peak white mat (Cersanit, z Nexterio). Wzór Colore w wizualizacji jest umowny. Na żywo Colore Arte ma bielsze tło niż Silver Peak, który przy niej wypada lekko szaro-kremowo.</li>
       <li>Drzwi wejściowe 80 cm (otwór ok. 88 cm) stoją przy lewym narożniku. Kierunku otwierania nie zaznaczyłem.</li>
       <li>Okno ma otwór 94 cm szerokości, od parapetu na 110 cm aż do sufitu, i szpaletę ok. 35 cm. Lewa szpaleta licuje się ze ścianą z umywalką, a górna z sufitem.</li>
       <li>Lustro półowalne LED 160 × 60 cm bez ramy (AD-Innovation) zaczyna się 1 cm od narożnika przy drzwiach, prosty bok od strony wejścia, zaokrąglenie od strony okna. Dolna krawędź 45 cm nad blatem (ok. 127 cm od podłogi), górna ok. 187 cm. Pod umywalką jest Bonica 60 (2 szuflady), przy oknie Bonica 40 (kosz), na wierzchu Otis 101 × 46,5 cm z misą po lewej. Wysokość blatu ok. 82 cm.</li>
@@ -414,7 +414,7 @@ function drawPlan(v,g,axis,m){
 function drawTiles(g){
   const lay=curL(),hs=+$('haveS').value||0,hw=+$('haveW').value||0;
   $('tname').textContent=lay.name;$('tdesc').textContent=lay.desc;
-  const sw=k=>'<span class="sw" style="background:'+(k==='sky'?'#cdb9a0':'#f2f1ed;border:1px solid #bbb')+'"></span>';
+  const sw=k=>'<span class="sw" style="background:'+(k==='sky'?'radial-gradient(circle at 30% 40%,#8e8882 1.5px,transparent 2px),radial-gradient(circle at 70% 65%,#c98b6b 1.5px,transparent 2px),#f8f7f3;border:1px solid #bbb':'#e6e4de;border:1px solid #bbb')+'"></span>';
   const diff=(need,have)=>{const d=have-need;return '<span class="'+(d>=2?'ok':d>=0?'warn':'bad')+'">'+(d>=0?'+'+d:d)+'</span>';};
   let s='<thead><tr><th>Układ</th><th>'+sw('sky')+'Colore Arte</th><th>vs masz</th><th>'+sw('white')+'Silver Peak</th><th>vs masz</th></tr></thead><tbody>';
   LAYOUTS.forEach(l=>{const c=countLayout(l,g);s+='<tr data-id="'+l.id+'" class="'+(l.id===state.layout?'sel':'')+'"><td>'+l.short+'</td><td>'+c.sky+' szt.</td><td>'+diff(c.sky,hs)+'</td><td>'+c.white+' szt.</td><td>'+diff(c.white,hw)+'</td></tr>';});
@@ -439,8 +439,8 @@ function rng(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=
 const CHIP=['#b7afa4','#8e8882','#c98b6b','#d9c3a2','#6c6965','#efe2cf','#a6b0b2','#b9785c'];
 function paintTile(x,px,py,s,k,seed){
   const r=rng(seed);
-  if(k==='white'){x.fillStyle='#f2f1ed';x.fillRect(px,py,s,s);x.fillStyle='rgba(120,115,110,.05)';for(let i=0;i<120;i++)x.fillRect(px+r()*s,py+r()*s,2,2);}
-  else{x.fillStyle='#e7e1d7';x.fillRect(px,py,s,s);
+  if(k==='white'){x.fillStyle='#e6e4de';x.fillRect(px,py,s,s);x.fillStyle='rgba(120,115,110,.05)';for(let i=0;i<120;i++)x.fillRect(px+r()*s,py+r()*s,2,2);}
+  else{x.fillStyle='#f8f7f3';x.fillRect(px,py,s,s);
     for(let i=0;i<230;i++){x.fillStyle=CHIP[Math.floor(r()*CHIP.length)];const cx=px+r()*s,cy=py+r()*s,rr=0.8+r()*r()*5;
       x.beginPath();x.ellipse(cx,cy,rr,rr*(0.5+r()*0.6),r()*3.14,0,6.283);x.fill();}}
   x.strokeStyle='rgba(160,154,146,.9)';x.lineWidth=.75;x.strokeRect(px+.375,py+.375,s-.75,s-.75);
