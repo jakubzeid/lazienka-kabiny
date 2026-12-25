@@ -67,6 +67,10 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
     <button class="chip" data-mir="half"><b>Półowalne LED 160 × 60</b><small>bez ramy, ok. 200 zł</small></button>
     <button class="chip" data-mir="rea"><b>REA koło asymetryczne 81 × 90</b><small>LED, dotykowe, 299 zł</small></button>
   </div>
+  <div class="chips" id="batChips"><span class="clab">Baterie</span>
+    <button class="chip" data-bat="black"><b>Czarne mat</b><small>jak profile kabiny</small></button>
+    <button class="chip" data-bat="gold"><b>Złote szczotkowane</b><small>Yoka Home Mutabi + REA Level niska</small></button>
+  </div>
   <div class="view" id="view">
     <div class="cams">
       <button data-cam="iso">3D</button>
@@ -142,6 +146,7 @@ ul.ass{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--c-muted)}
       <li>Lustro do wyboru przyciskiem nad widokiem. Wariant 1: półowalne LED 160 × 60. Wariant 2: REA LED dotykowe, asymetryczne koło 81 × 90 cm (Allegro, 299 zł), środek nad misą umywalki, dół 25 cm nad blatem (ok. 107 cm od podłogi), góra ok. 197 cm, prosty bok od strony drzwi.</li>
       <li>Grzejnik GoodHome płaski 160 × 55 cm czarny (Castorama, CN1600550A, 761 W, rozstaw przyłączy 500 mm, 4 × G1/2"): wyśrodkowany na kolumnie terrazzo za drabinką (102–162 cm), po 2,5 cm z każdej strony. Dół 50 cm nad podłogą, góra 210 cm (30 cm pod sufitem). Pod spodem zawory, a na powrocie (strona WC) trójnik z grzałką.</li>
       <li>Prysznic: kolumna prysznicowa na ścianie z Geberitem, oś 40 cm od narożnika z oknem (bateria ok. 105–112 cm, deszczownica ok. 200 cm). W narożniku okno/WC dwie trójkątne półki z płytek (ramiona ok. 25 cm) na 120 cm (fuga) i 150 cm. Nad kolumną, pod sufitem (ok. 222–234 cm), kratka/wentylator; prąd doprowadzony z wyłącznika światła.</li>
+      <li>Baterie do wyboru przyciskiem nad widokiem: czarne mat albo złote szczotkowane – zestaw prysznicowy Yoka Home Mutabi (bateria natynkowa wannowo-prysznicowa z wylewką, deszczownica, słuchawka na suwaku) i bateria umywalkowa REA Level niska. Wymiary w modelu są przybliżone (z ok. 18 cm wysokości baterii umywalkowej, deszczownica Ø20 na ok. 200 cm).</li>
       <li>Podłoga fuga w fugę ze ścianami: fugi w poprzek łazienki w linii z kolumną za drabinką (42 / 102 / 162 cm od ściany z umywalką), wzdłuż w linii z fugami ściany z umywalką (60 / 120 cm od drzwi). Przy drzwiach pełny rząd. Ściana z oknem i krawędź brodzika wypadają w połowie płytki, co wygląda celowo.</li>
       <li>Wnęka 60 × 30 cm stoi w ścianie od spiżarni, na wysokości ok. 105 cm.</li>
     </ul>
@@ -163,8 +168,8 @@ const VARIANTS=[
 
 /* postać: w kabinie (środek brodzika) albo przed umywalką (twarzą do misy Otis, y=91.5) */
 const personPos=(g,axis)=>state.person==='vanity'?{c:[70,91.5],n:[-1,0]}:state.person==='wc'?{c:[182,axis],n:[-1,0]}:{c:centroid(g.fp),n:g.entry.n};
-const MIRG={};
-const state={v:'exor108',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:37,cab:'kaszmir',person:'off',layout:'w2',wcCab:'m74',mir:'half'};
+const MIRG={},BAT={};
+const state={v:'exor108',tray:'model',open:false,hinge:'okno',wcAuto:false,wcAxis:37,cab:'kaszmir',person:'off',layout:'w2',wcCab:'m74',mir:'half',bat:'black'};
 
 const LAYOUTS=[
  {id:'w2',short:'Wariant 2',name:'Wariant 2',mode:'custom',geb:'white',rev:'white',revL:'white',
@@ -311,6 +316,7 @@ $('wcAxis').oninput=e=>{state.wcAxis=+e.target.value;state.wcAuto=false;$('wcAut
 $('cab').onchange=e=>{state.cab=e.target.value;update();};
 $('wcCab').onchange=e=>{state.wcCab=e.target.value;update();};
 document.querySelectorAll('[data-mir]').forEach(b=>b.onclick=()=>{state.mir=b.dataset.mir;update();});
+document.querySelectorAll('[data-bat]').forEach(b=>b.onclick=()=>{state.bat=b.dataset.bat;update();});
 $('person').onchange=e=>{state.person=e.target.value;update();};
 $('haveS').oninput=$('haveW').oninput=()=>update();
 LAYOUTS.forEach(l=>{const b=document.createElement('button');b.className='chip';b.dataset.id=l.id;b.innerHTML='<b>'+l.short+'</b>';b.onclick=()=>{state.layout=l.id;update();};$('tchips').appendChild(b);});
@@ -541,8 +547,19 @@ function init3D(){
   box(0,46.5,61,162,80,81.6,M.ceramic);
   const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.3,40),new THREE.MeshStandardMaterial({color:0xe9e9e9,roughness:.25}));
   bowl.scale.set(17,1,24);bowl.position.set(23,81.65,-91.5);scene.add(bowl);
-  box(21.5,24.5,90,93,81.7,81.9,M.black);
-  box(4,7,90,93,81.6,100,M.black);box(4,17,90.3,92.7,97,99.5,M.black);
+
+  BAT.black=new THREE.Group();BAT.gold=new THREE.Group();scene.add(BAT.black,BAT.gold);
+  M.gold=new THREE.MeshStandardMaterial({color:0xc9a05a,roughness:.38,metalness:.35,emissive:0x2a1c06});
+  /* rura między punktami planu [x,y,z] (świat: X=x, Y=z, Z=-y) */
+  const pipe=(a,b,r,mat,par)=>{const A=new THREE.Vector3(a[0],a[2],-a[1]),B=new THREE.Vector3(b[0],b[2],-b[1]),d=B.clone().sub(A);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),20),mat);m.position.copy(A.clone().add(B).multiplyScalar(.5));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;par.add(m);return m;};
+  box(21.5,24.5,90,93,81.7,81.9,M.black,BAT.black);box(21.5,24.5,90,93,81.7,81.9,M.gold,BAT.gold);
+  box(4,7,90,93,81.6,100,M.black,BAT.black);box(4,17,90.3,92.7,97,99.5,M.black,BAT.black);
+  /* REA Level niska, złota szczotkowana: korpus Ø3,4 ok. 18 cm, wylewka od 11 cm, wylot ok. 11 cm od osi na wys. ok. 5 cm nad blatem */
+  {const g=BAT.gold,X=6,Y=91.5,Z=81.6;pipe([X,Y,Z],[X,Y,Z+0.8],2.6,M.gold,g);pipe([X,Y,Z],[X,Y,Z+15],1.7,M.gold,g);pipe([X,Y,Z+15.2],[X,Y,Z+18],1.75,M.gold,g);
+   pipe([X,Y,Z+17],[X+6,Y,Z+17],.45,M.gold,g);
+   pipe([X+1,Y,Z+11],[X+9,Y,Z+8.2],1,M.gold,g);pipe([X+8.8,Y,Z+8.3],[X+11.5,Y,Z+5],1,M.gold,g);}
   /* lustro półowalne LED 160×60 bez ramy: od strony drzwi (y=1) prosty bok, łuk R30 od strony okna; 45 cm nad blatem */
   MIRG.half=new THREE.Group();MIRG.rea=new THREE.Group();scene.add(MIRG.half,MIRG.rea);
   {const MY0=1,ML=160,MH=60,MR=MH/2,MZ0=81.6+45;
@@ -565,9 +582,25 @@ function init3D(){
    for(const z of [120,150]){const sh=new THREE.Shape([new THREE.Vector2(W,H),new THREE.Vector2(W-25,H),new THREE.Vector2(W,H-25)]);
      const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:2,bevelEnabled:false}),sm);m.rotation.x=-Math.PI/2;m.position.y=z-2;m.castShadow=true;scene.add(m);}}
   /* kolumna prysznicowa na ścianie WC, oś 40 cm od narożnika z oknem (y=122) */
-  {const CY=H-40;box(213,W,CY-15,CY+15,103,112,M.black);box(217.5,220,CY-1.2,CY+1.2,112,205,M.black);box(184,220,CY-1.2,CY+1.2,203,205.5,M.black);
-   const hd=new THREE.Mesh(new THREE.CylinderGeometry(12.5,12.5,1,40),M.black);hd.position.set(184,202.5,-CY);scene.add(hd);
-   box(212,215,CY-17,CY-14,112,135,M.black);}
+  {const CY=H-40,P=BAT.black;box(213,W,CY-15,CY+15,103,112,M.black,P);box(217.5,220,CY-1.2,CY+1.2,112,205,M.black,P);box(184,220,CY-1.2,CY+1.2,203,205.5,M.black,P);
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(12.5,12.5,1,40),M.black);hd.position.set(184,202.5,-CY);P.add(hd);
+   box(212,215,CY-17,CY-14,112,135,M.black,P);}
+  /* Yoka Home Mutabi złota szczotkowana: bateria natynkowa wannowo-prysznicowa (rozstaw 15 cm) z wylewką, drążek do ok. 200 cm, wygięte ramię, deszczownica Ø20, słuchawka na suwaku */
+  {const CY=H-40,g=BAT.gold,ZB=108,XB=215.5;
+   for(const dy of [-7.5,7.5]){pipe([W,CY+dy,ZB],[W-1,CY+dy,ZB],3,M.gold,g);pipe([W,CY+dy,ZB],[XB,CY+dy,ZB],1.1,M.gold,g);}
+   pipe([XB,CY-15,ZB],[XB,CY+14,ZB],2.2,M.gold,g);pipe([XB,CY-15.8,ZB],[XB,CY-14.5,ZB],2.6,M.gold,g);
+   pipe([XB,CY-16.2,ZB],[XB,CY-16.2,ZB-9],.45,M.gold,g);
+   pipe([XB,CY+8,ZB],[XB,CY+8,ZB+4.2],1.6,M.gold,g);pipe([XB-1.5,CY+8,ZB+3.6],[XB+1.5,CY+8,ZB+3.6],.4,M.gold,g);
+   pipe([XB,CY+12,ZB-1],[XB-6,CY+12,ZB-5],1.3,M.gold,g);pipe([XB-6,CY+12,ZB-5],[XB-8,CY+12,ZB-7.5],1.2,M.gold,g);
+   pipe([XB,CY,ZB],[XB,CY,196],1.1,M.gold,g);
+   {const tr=new THREE.Mesh(new THREE.TorusGeometry(10,1.1,12,24,Math.PI/2),M.gold);tr.position.set(XB-10,196,-CY);g.add(tr);}
+   pipe([XB-10,CY,206],[190,CY,206],1.1,M.gold,g);pipe([190,CY,206.5],[190,CY,202.5],1.1,M.gold,g);
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(10,10,1.4,40),M.gold);hd.position.set(190,202,-CY);hd.castShadow=true;g.add(hd);
+   const fc=new THREE.Mesh(new THREE.CircleGeometry(9.3,40),new THREE.MeshStandardMaterial({color:0xdedede,roughness:.6}));fc.rotation.x=Math.PI/2;fc.position.set(190,201.25,-CY);g.add(fc);
+   pipe([XB,CY,160],[XB-4,CY,160],1.3,M.gold,g);pipe([XB-4,CY,157],[XB-4,CY,163],1.6,M.gold,g);
+   pipe([XB-5,CY+2,146],[XB-6,CY+3,163],1.4,M.gold,g);
+   const hs=new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.5,1.6,32),M.gold);hs.rotation.z=Math.PI/2;hs.rotation.y=-.25;hs.position.set(XB-7.5,168,-(CY+3.3));g.add(hs);
+   pipe([XB-5,CY+2,146],[XB-3,CY+4,128],.6,M.gold,g);pipe([XB-3,CY+4,128],[XB-1,CY+7,ZB-2],.6,M.gold,g);}
   // ogrzewanie podłogowe nie jest widoczne :)
   dyn=new THREE.Group();scene.add(dyn);
   window.addEventListener('resize',resize);resize();
@@ -639,6 +672,8 @@ function build3D(v,g,axis){
   const seat=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.6,40),M.white);seat.scale.set(26.5,1,18);seat.position.set(175.5,40.8,-axis);seat.castShadow=true;dyn.add(seat);
   box(192,202,axis-15,axis+15,5.5,40,M.ceramic,dyn);
   MIRG.half.visible=state.mir==='half';MIRG.rea.visible=state.mir==='rea';
+  BAT.black.visible=state.bat==='black';BAT.gold.visible=state.bat==='gold';
+  document.querySelectorAll('[data-bat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bat===state.bat));
   document.querySelectorAll('[data-mir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mir===state.mir));
   // postać
   if(state.person!=='off'){const P=personPos(g,axis),c=P.c;const pg=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc8a48a,roughness:.7});
